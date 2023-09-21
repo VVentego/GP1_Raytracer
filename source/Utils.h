@@ -30,23 +30,24 @@ namespace dae
 						tHC{sqrtf(sphere.radius * sphere.radius - od * od)};
 					float t0{ tCA - tHC };
 
-					if (t0 < hitRecord.t && hitRecord.didHit == false && ignoreHitRecord == false)
+					if (ignoreHitRecord == false && t0 < hitRecord.t)
 					{
-						hitRecord.origin = Vector3{ ray.origin + t0 * ray.direction };
-						hitRecord.didHit = true;
-						hitRecord.materialIndex = sphere.materialIndex;
-						hitRecord.t = t0;
-						return true;
+						{
+							hitRecord.origin = Vector3{ ray.origin + (t0 * ray.direction) };
+							hitRecord.didHit = true;
+							hitRecord.materialIndex = sphere.materialIndex;
+							hitRecord.t = t0;
+							return true;
+						}
 					}
-
-					if (ignoreHitRecord == true)
+					if (ignoreHitRecord == true || t0 > hitRecord.t)
 					{
+
 						return false;
 					}
 
 					else
 					{
-						hitRecord.didHit = false;
 						return false;
 					}
 				}

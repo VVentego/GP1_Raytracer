@@ -31,10 +31,7 @@ namespace dae {
 		//todo W1
 		for (Sphere s : m_SphereGeometries)
 		{
-			if (dae::GeometryUtils::HitTest_Sphere(s, ray, closestHit, false) == true)
-			{
-				return;
-			}
+			dae::GeometryUtils::HitTest_Sphere(s, ray, closestHit, false);
 		}
 	}
 
