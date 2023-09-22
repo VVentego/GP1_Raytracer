@@ -33,7 +33,8 @@ namespace dae
 					if (ignoreHitRecord == false && t0 < hitRecord.t)
 					{
 						{
-							hitRecord.origin = Vector3{ ray.origin + (t0 * ray.direction) };
+							Vector3 intersectionPoint{ ray.origin + (t0 * ray.direction) };
+							hitRecord.origin = intersectionPoint;
 							hitRecord.didHit = true;
 							hitRecord.materialIndex = sphere.materialIndex;
 							hitRecord.t = t0;
@@ -41,12 +42,6 @@ namespace dae
 						}
 					}
 					if (ignoreHitRecord == true || t0 > hitRecord.t)
-					{
-
-						return false;
-					}
-
-					else
 					{
 						return false;
 					}
@@ -67,7 +62,26 @@ namespace dae
 		inline bool HitTest_Plane(const Plane& plane, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W1
-			assert(false && "No Implemented Yet!");
+			float t = Vector3::Dot((plane.origin - ray.origin), plane.normal) / (Vector3::Dot(ray.direction, plane.normal));
+
+			if (t > ray.min && t < ray.max)
+			{
+				if (ignoreHitRecord == false && t < hitRecord.t)
+				{
+					Vector3 intersectionPoint = ray.origin + (Vector3::Dot((plane.origin - ray.origin), plane.normal) / Vector3::Dot(ray.direction, plane.normal)) * ray.direction;
+
+					hitRecord.didHit = true;
+					hitRecord.origin = intersectionPoint;
+					hitRecord.materialIndex = plane.materialIndex;
+					hitRecord.t = t;
+					return true;
+				}
+			}
+			if (ignoreHitRecord == true || t > hitRecord.t)
+			{
+				return false;
+			}
+
 			return false;
 		}
 

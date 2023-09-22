@@ -33,6 +33,10 @@ namespace dae {
 		{
 			dae::GeometryUtils::HitTest_Sphere(s, ray, closestHit, false);
 		}
+		for (Plane p : m_PlaneGeometries)
+		{
+			dae::GeometryUtils::HitTest_Plane(p, ray, closestHit, false);
+		}
 	}
 
 	bool Scene::DoesHit(const Ray& ray) const
