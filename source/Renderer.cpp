@@ -37,17 +37,19 @@ void Renderer::Render(Scene* pScene) const
 			float max{ FLT_MAX };
 
 			float aspectRatio = static_cast<float>(m_Width) / static_cast<float>(m_Height);
+
+			
 			/*float gradient = px / static_cast<float>(m_Width);
 			gradient += py / static_cast<float>(m_Width);
 			gradient /= 2.0f;*/
 
-			rayDirection.x = (2.f * ((static_cast<float>(px) + 0.5f) / static_cast<float>(m_Width)) - 1.f) * aspectRatio;
-			rayDirection.y = (1.f - 2.f * ((static_cast<float>(py) + 0.5f) / static_cast<float>(m_Height)));
+			rayDirection.x = (2.f * ((static_cast<float>(px) + 0.5f) / static_cast<float>(m_Width)) - 1.f) * aspectRatio * camera.fieldOfView;
+			rayDirection.y = (1.f - 2.f * ((static_cast<float>(py) + 0.5f) / static_cast<float>(m_Height))) * camera.fieldOfView;
 			rayDirection.z = 1.f;
 
 			rayDirection.Normalize();
 
-			Ray viewRay{ Vector3{} , rayDirection};
+			Ray viewRay{ camera.origin , rayDirection};
 
 			ColorRGB finalColor{};
 

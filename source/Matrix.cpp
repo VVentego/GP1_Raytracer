@@ -105,8 +105,7 @@ namespace dae {
 	Matrix Matrix::CreateTranslation(float x, float y, float z)
 	{
 		//todo W2
-		assert(false && "Not Implemented Yet");
-		return {};
+		return { Vector3::UnitX, Vector3::UnitY, Vector3::UnitZ, Vector3 { x, y, z } };
 	}
 
 	Matrix Matrix::CreateTranslation(const Vector3& t)
@@ -117,29 +116,38 @@ namespace dae {
 	Matrix Matrix::CreateRotationX(float pitch)
 	{
 		//todo W2
-		assert(false && "Not Implemented Yet");
-		return {};
+		Vector3 y{ 0, cosf(pitch), -sinf(pitch) },
+			z{ 0, sin(pitch), cosf(pitch) };
+
+		return { Vector3::UnitX, y, z, Vector3::Zero };
 	}
 
 	Matrix Matrix::CreateRotationY(float yaw)
 	{
 		//todo W2
-		assert(false && "Not Implemented Yet");
-		return {};
+		Vector3 x{ cosf(yaw), 0, -sinf(yaw) },
+			z{ sin(yaw), 0, cosf(yaw) };
+
+		return { x, Vector3::UnitY, z, Vector3::Zero };
 	}
 
 	Matrix Matrix::CreateRotationZ(float roll)
 	{
 		//todo W2
-		assert(false && "Not Implemented Yet");
-		return {};
+		Vector3 x{ cosf(roll), sinf(roll), 0 },
+			y{ -sinf(roll), cosf(roll), 0 };
+
+		return { x, y, Vector3::UnitZ, Vector3::Zero };
 	}
 
 	Matrix Matrix::CreateRotation(const Vector3& r)
 	{
 		//todo W2
-		assert(false && "Not Implemented Yet");
-		return {};
+		Matrix pitch = CreateRotationX(r.x);
+		Matrix yaw = CreateRotationY(r.y);
+		Matrix roll = CreateRotationY(r.z);
+
+		return { pitch * yaw * roll };
 	}
 
 	Matrix Matrix::CreateRotation(float pitch, float yaw, float roll)
@@ -150,8 +158,10 @@ namespace dae {
 	Matrix Matrix::CreateScale(float sx, float sy, float sz)
 	{
 		//todo W2
-		assert(false && "Not Implemented Yet");
-		return {};
+		Vector3 x{ sx, 0.f, 0.f }, 
+			y{ 0.f, sy, 0.f }, 
+			z{ 0.f, 0.f, sz };
+		return { x, y, z, Vector3::Zero };
 	}
 
 	Matrix Matrix::CreateScale(const Vector3& s)

@@ -20,7 +20,10 @@ namespace dae
 
 
 		Vector3 origin{};
-		float fovAngle{90.f};
+		float fovAngle{ 45.f };
+		const float fieldOfView{ tanf(fovAngle / 2.f) };
+
+		bool foVChanged{ false };
 
 		Vector3 forward{Vector3::UnitZ};
 		Vector3 up{Vector3::UnitY};
@@ -35,13 +38,23 @@ namespace dae
 		Matrix CalculateCameraToWorld()
 		{
 			//todo: W2
-			assert(false && "Not Implemented Yet");
-			return {};
+			Vector3 a{ cosf(totalPitch), 0.f, sinf(totalPitch) },
+				b{ sinf(totalPitch) * sinf(totalYaw), cosf(totalYaw), -sinf(totalYaw) * cosf(totalPitch) },
+				c{ -cosf(totalYaw) * sinf(totalPitch), sinf(totalYaw), cosf(totalYaw) * cosf(totalPitch) },
+				t{ forward + up + right };
+			
+			a.Normalize();
+			b.Normalize();
+			c.Normalize();
+
+			return { a, b, c, t };
 		}
 
 		void Update(Timer* pTimer)
 		{
 			const float deltaTime = pTimer->GetElapsed();
+
+			cameraToWorld = CalculateCameraToWorld();
 
 			//Keyboard Input
 			const uint8_t* pKeyboardState = SDL_GetKeyboardState(nullptr);
@@ -52,6 +65,10 @@ namespace dae
 			const uint32_t mouseState = SDL_GetRelativeMouseState(&mouseX, &mouseY);
 
 			//todo: W2
+			if (foVChanged == true)
+			{
+				foVChanged = false;
+			}
 			//assert(false && "Not Implemented Yet");
 		}
 	};
