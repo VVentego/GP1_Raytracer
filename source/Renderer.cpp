@@ -48,8 +48,8 @@ void Renderer::Render(Scene* pScene) const
 			rayDirection.z = 1.f;
 
 			rayDirection.Normalize();
-
-			Ray viewRay{ camera.origin , rayDirection};
+			//Transform ray direction by transformVector on the camera matrix
+			Ray viewRay{ camera.origin , rayDirection };
 
 			ColorRGB finalColor{};
 

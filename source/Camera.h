@@ -38,14 +38,19 @@ namespace dae
 		Matrix CalculateCameraToWorld()
 		{
 			//todo: W2
+			Vector3 rightNotNormalized = Vector3::Cross(Vector3::UnitY, forward);
+			right = rightNotNormalized.Normalized();
+			Vector3 upNotNormalized = Vector3::Cross(forward, right);
+			up = upNotNormalized.Normalized();
+
 			Vector3 a{ cosf(totalPitch), 0.f, sinf(totalPitch) },
 				b{ sinf(totalPitch) * sinf(totalYaw), cosf(totalYaw), -sinf(totalYaw) * cosf(totalPitch) },
 				c{ -cosf(totalYaw) * sinf(totalPitch), sinf(totalYaw), cosf(totalYaw) * cosf(totalPitch) },
-				t{ forward + up + right };
-			
-			a.Normalize();
-			b.Normalize();
-			c.Normalize();
+				t{ origin };
+
+			a.Normalized();
+			b.Normalized();
+			c.Normalized();
 
 			return { a, b, c, t };
 		}
