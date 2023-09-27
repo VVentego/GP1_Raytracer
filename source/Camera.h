@@ -21,7 +21,7 @@ namespace dae
 
 		Vector3 origin{};
 		float fovAngle{ 45.f };
-		const float fieldOfView{ tanf(fovAngle / 2.f) };
+		const float fieldOfView{ tanf((fovAngle * M_PI / 180.f) / 2.f) };
 
 		bool foVChanged{ false };
 
@@ -38,21 +38,30 @@ namespace dae
 		Matrix CalculateCameraToWorld()
 		{
 			//todo: W2
+			Matrix rotY = {
+				{ cos(totalYaw), 0, -sin(totalYaw)},
+				{ Vector3::UnitY },
+				{ sin(totalYaw), 0 , cos(totalYaw)},
+				Vector3::Zero
+			};
+
+			Matrix rotX = {
+				{ Vector3::UnitX },
+				{ 0, cos(totalPitch), -sin(totalPitch) },
+				{ 0, sin(totalPitch), cos(totalPitch) },
+				{ Vector3::Zero }
+			};
+
+			Matrix McROT = rotY * rotX;
+
+			forward = Vector3::Cross(McROT.TransformVector(origin), Vector3::UnitZ);
+			forward = forward.Normalized();
 			Vector3 rightNotNormalized = Vector3::Cross(Vector3::UnitY, forward);
 			right = rightNotNormalized.Normalized();
 			Vector3 upNotNormalized = Vector3::Cross(forward, right);
 			up = upNotNormalized.Normalized();
 
-			Vector3 a{ cosf(totalPitch), 0.f, sinf(totalPitch) },
-				b{ sinf(totalPitch) * sinf(totalYaw), cosf(totalYaw), -sinf(totalYaw) * cosf(totalPitch) },
-				c{ -cosf(totalYaw) * sinf(totalPitch), sinf(totalYaw), cosf(totalYaw) * cosf(totalPitch) },
-				t{ origin };
-
-			a.Normalized();
-			b.Normalized();
-			c.Normalized();
-
-			return { a, b, c, t };
+			return { right, up, forward, origin };
 		}
 
 		void Update(Timer* pTimer)
