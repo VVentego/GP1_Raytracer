@@ -30,25 +30,29 @@ namespace dae
 						tHC{sqrtf(sphere.radius * sphere.radius - od * od)};
 					float t0{ tCA - tHC };
 
-					if (ignoreHitRecord == false && t0 < hitRecord.t)
+					if (t0 > ray.min && t0 < ray.max)
 					{
+						if (ignoreHitRecord == false && t0 < hitRecord.t)
 						{
-							Vector3 intersectionPoint{ ray.origin + (t0 * ray.direction) };
-							hitRecord.origin = intersectionPoint;
-							hitRecord.didHit = true;
-							hitRecord.materialIndex = sphere.materialIndex;
-							hitRecord.t = t0;
-							return true;
+							{
+								Vector3 intersectionPoint{ ray.origin + (t0 * ray.direction) };
+								hitRecord.origin = intersectionPoint;
+								hitRecord.didHit = true;
+								hitRecord.materialIndex = sphere.materialIndex;
+								hitRecord.normal = (hitRecord.origin - sphere.origin) / sphere.radius;
+								hitRecord.t = t0;
+								return true;
+							}
 						}
 					}
+
 					if (ignoreHitRecord == true || t0 > hitRecord.t)
 					{
 						return false;
 					}
 				}
 			}
-
-			else return false;
+			return false;
 		}
 
 		inline bool HitTest_Sphere(const Sphere& sphere, const Ray& ray)
@@ -73,6 +77,7 @@ namespace dae
 					hitRecord.didHit = true;
 					hitRecord.origin = intersectionPoint;
 					hitRecord.materialIndex = plane.materialIndex;
+					hitRecord.normal = plane.normal;
 					hitRecord.t = t;
 					return true;
 				}

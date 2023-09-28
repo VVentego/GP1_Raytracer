@@ -31,6 +31,8 @@ namespace dae
 
 		float totalPitch{0.f};
 		float totalYaw{0.f};
+		const float rotationStepSize{ .05f };
+		const float movementStepSize{ 2.f };
 
 		Matrix cameraToWorld{};
 
@@ -54,7 +56,7 @@ namespace dae
 
 			Matrix McROT = rotY * rotX;
 
-			forward = Vector3::Cross(McROT.TransformVector(origin), Vector3::UnitZ);
+			forward = McROT.TransformVector(Vector3::UnitZ);
 			forward = forward.Normalized();
 			Vector3 rightNotNormalized = Vector3::Cross(Vector3::UnitY, forward);
 			right = rightNotNormalized.Normalized();
@@ -73,10 +75,42 @@ namespace dae
 			//Keyboard Input
 			const uint8_t* pKeyboardState = SDL_GetKeyboardState(nullptr);
 
+			if (pKeyboardState[SDL_SCANCODE_A])
+			{
+				origin -= right * (deltaTime + movementStepSize);
+			}
+			if (pKeyboardState[SDL_SCANCODE_D])
+			{
+				origin += right * (deltaTime + movementStepSize);
+			}
+			if(pKeyboardState[SDL_SCANCODE_W])
+			{
+				origin += forward * (deltaTime + movementStepSize);
+			}
+			if (pKeyboardState[SDL_SCANCODE_S])
+			{
+				origin -= forward * (deltaTime + movementStepSize);
+			}
 
 			//Mouse Input
 			int mouseX{}, mouseY{};
 			const uint32_t mouseState = SDL_GetRelativeMouseState(&mouseX, &mouseY);
+			if (mouseState == SDL_BUTTON(1) && mouseX > 0)
+			{
+				totalYaw += rotationStepSize;
+			}
+			if (mouseState == SDL_BUTTON(1) && mouseX < 0)
+			{
+				totalYaw -= rotationStepSize;
+			}
+			if (mouseState == SDL_BUTTON(1) && mouseY > 0)
+			{
+				totalPitch -= rotationStepSize;
+			}
+			if (mouseState == SDL_BUTTON(1) && mouseY < 0)
+			{
+				totalPitch += rotationStepSize;
+			}
 
 			//todo: W2
 			if (foVChanged == true)
