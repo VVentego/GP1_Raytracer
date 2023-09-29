@@ -55,12 +55,23 @@ void Renderer::Render(Scene* pScene) const
 
 			HitRecord closestHit{};
 
-
 			pScene->GetClosestHit(viewRay, closestHit);
 
 			if (closestHit.didHit == true)
 			{
-				finalColor = materials[closestHit.materialIndex]->Shade();
+				for (Light l : lights)
+				{
+					Vector3 lightDirection = LightUtils::GetDirectionToLight(l, closestHit.origin);
+					const float lightOffset{ .01f };
+
+					Ray lightRay{ closestHit.origin + closestHit.normal * lightOffset, lightDirection.Normalized(), .0001f, lightDirection.Magnitude() };
+
+					if (pScene->DoesHit(lightRay) == true)
+					{
+						finalColor = materials[closestHit.materialIndex]->Shade() * .5f;
+					}
+					else finalColor = materials[closestHit.materialIndex]->Shade();
+				}
 				//finalColor = { scaled_t, scaled_t, scaled_t };
 			}
 

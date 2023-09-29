@@ -31,8 +31,9 @@ namespace dae
 
 		float totalPitch{0.f};
 		float totalYaw{0.f};
+		float totalRoll{0.f};
 		const float rotationStepSize{ .05f };
-		const float movementStepSize{ 2.f };
+		const float movementStepSize{ .5f };
 
 		Matrix cameraToWorld{};
 
@@ -40,7 +41,7 @@ namespace dae
 		Matrix CalculateCameraToWorld()
 		{
 			//todo: W2
-			Matrix rotY = {
+			/*Matrix rotY = {
 				{ cos(totalYaw), 0, -sin(totalYaw)},
 				{ Vector3::UnitY },
 				{ sin(totalYaw), 0 , cos(totalYaw)},
@@ -52,9 +53,9 @@ namespace dae
 				{ 0, cos(totalPitch), -sin(totalPitch) },
 				{ 0, sin(totalPitch), cos(totalPitch) },
 				{ Vector3::Zero }
-			};
+			};*/
 
-			Matrix McROT = rotY * rotX;
+			Matrix McROT = Matrix::CreateRotation(totalPitch, totalYaw, totalRoll);
 
 			forward = McROT.TransformVector(Vector3::UnitZ);
 			forward = forward.Normalized();
@@ -91,6 +92,14 @@ namespace dae
 			{
 				origin -= forward * (deltaTime + movementStepSize);
 			}
+			/*if (pKeyboardState[SDL_SCANCODE_Q])
+			{
+				totalRoll -= rotationStepSize;
+			}
+			if (pKeyboardState[SDL_SCANCODE_E])
+			{
+				totalRoll += rotationStepSize;
+			}*/
 
 			//Mouse Input
 			int mouseX{}, mouseY{};

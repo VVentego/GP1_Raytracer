@@ -42,7 +42,18 @@ namespace dae {
 	bool Scene::DoesHit(const Ray& ray) const
 	{
 		//todo W3
-		assert(false && "No Implemented Yet!");
+
+		for (Sphere s : m_SphereGeometries)
+		{
+			if (dae::GeometryUtils::HitTest_Sphere(s, ray) == true)
+				return true;
+		}
+		for (Plane p : m_PlaneGeometries)
+		{
+			if (dae::GeometryUtils::HitTest_Plane(p, ray) == true)
+				return true;
+		}
+
 		return false;
 	}
 

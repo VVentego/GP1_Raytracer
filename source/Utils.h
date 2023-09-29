@@ -44,11 +44,11 @@ namespace dae
 								return true;
 							}
 						}
-					}
 
-					if (ignoreHitRecord == true || t0 > hitRecord.t)
-					{
-						return false;
+						if (ignoreHitRecord == true)
+						{
+							return true;
+						}
 					}
 				}
 			}
@@ -81,10 +81,10 @@ namespace dae
 					hitRecord.t = t;
 					return true;
 				}
-			}
-			if (ignoreHitRecord == true || t > hitRecord.t)
-			{
-				return false;
+				if (ignoreHitRecord == true)
+				{
+					return true;
+				}
 			}
 
 			return false;
@@ -133,8 +133,15 @@ namespace dae
 		inline Vector3 GetDirectionToLight(const Light& light, const Vector3 origin)
 		{
 			//todo W3
-			assert(false && "No Implemented Yet!");
-			return {};
+			switch (light.type)
+			{
+			case LightType::Directional:
+				return { light.direction * FLT_MAX - origin };
+				break;
+			case LightType::Point:
+				return { light.origin - origin };
+				break;
+			}
 		}
 
 		inline ColorRGB GetRadiance(const Light& light, const Vector3& target)
