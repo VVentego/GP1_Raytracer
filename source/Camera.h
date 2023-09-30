@@ -21,7 +21,7 @@ namespace dae
 
 		Vector3 origin{};
 		float fovAngle{ 45.f };
-		const float fieldOfView{ tanf((fovAngle * M_PI / 180.f) / 2.f) };
+		float fieldOfView{ tanf((fovAngle * M_PI / 180.f) / 2.f) };
 
 		bool foVChanged{ false };
 
@@ -34,7 +34,9 @@ namespace dae
 		float totalRoll{0.f};
 		const float rotationStepSize{ .05f };
 		const float movementStepSize{ .5f };
-
+		const float foVStepSize{ 2.f };
+		const float foVMax{ 90.f };
+		const float foVMin{ 45.f };
 		Matrix cameraToWorld{};
 
 
@@ -120,11 +122,25 @@ namespace dae
 			{
 				totalPitch += rotationStepSize;
 			}
-
-			//todo: W2
-			if (foVChanged == true)
+			if (mouseState == SDL_BUTTON(2) && mouseY > 0)
 			{
-				foVChanged = false;
+				fovAngle += foVStepSize;
+				fieldOfView = tanf((fovAngle * M_PI / 180.f) / 2.f);
+
+				if (fovAngle > foVMax)
+				{
+					fovAngle = foVMax;
+				}
+			}
+			if (mouseState == SDL_BUTTON(2) && mouseY < 0)
+			{
+				fovAngle -= foVStepSize;
+				fieldOfView = tanf((fovAngle * M_PI / 180.f) / 2.f);
+
+				if (fovAngle < foVMin)
+				{
+					fovAngle = foVMin;
+				}
 			}
 			//assert(false && "Not Implemented Yet");
 		}
