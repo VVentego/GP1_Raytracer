@@ -147,8 +147,18 @@ namespace dae
 		inline ColorRGB GetRadiance(const Light& light, const Vector3& target)
 		{
 			//todo W3
-			assert(false && "No Implemented Yet!");
-			return {};
+			ColorRGB finalColor{};
+			switch (light.type)
+			{
+			case LightType::Directional:
+				finalColor = light.color * light.intensity;
+				break;
+			case LightType::Point:
+				Vector3 directionVector = light.origin - target;
+
+				finalColor = light.color * (light.intensity / Vector3::Dot(directionVector, directionVector));
+			}
+			return { finalColor };
 		}
 	}
 

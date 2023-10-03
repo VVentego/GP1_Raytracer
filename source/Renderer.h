@@ -23,6 +23,9 @@ namespace dae
 		void Render(Scene* pScene) const;
 		bool SaveBufferToImage() const;
 
+		void CycleLightingMode();
+		void ToggleShadows();
+
 	private:
 		SDL_Window* m_pWindow{};
 
@@ -32,5 +35,16 @@ namespace dae
 		int m_Width{};
 		int m_Height{};
 		float m_AngleFOV{ 90 };
+
+		enum class LightingMode
+		{
+			ObservedArea,
+			Radiance,
+			BDRF,
+			Combined
+		};
+
+		LightingMode m_CurrentLightingMode{ LightingMode::Combined };
+		bool m_ShadowsEnabled{ true	};
 	};
 }

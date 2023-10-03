@@ -61,8 +61,10 @@ namespace dae
 
 			forward = McROT.TransformVector(Vector3::UnitZ);
 			forward = forward.Normalized();
+
 			Vector3 rightNotNormalized = Vector3::Cross(Vector3::UnitY, forward);
 			right = rightNotNormalized.Normalized();
+
 			Vector3 upNotNormalized = Vector3::Cross(forward, right);
 			up = upNotNormalized.Normalized();
 

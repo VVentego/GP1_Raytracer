@@ -65,12 +65,21 @@ void Renderer::Render(Scene* pScene) const
 					const float lightOffset{ .01f };
 
 					Ray lightRay{ closestHit.origin + closestHit.normal * lightOffset, lightDirection.Normalized(), .0001f, lightDirection.Magnitude() };
-
-					if (pScene->DoesHit(lightRay) == true)
+					switch (m_CurrentLightingMode)
 					{
-						finalColor = materials[closestHit.materialIndex]->Shade() * .5f;
+					case (LightingMode::Combined):
+						finalColor += LightUtils::GetRadiance(l, closestHit.origin) * materials[closestHit.materialIndex]->Shade() * Vector3::Dot(closestHit.normal, lightRay.direction);
+						break;
 					}
-					else finalColor = materials[closestHit.materialIndex]->Shade();
+
+					if (m_ShadowsEnabled == true)
+					{
+						if (pScene->DoesHit(lightRay) == true)
+						{
+							finalColor = materials[closestHit.materialIndex]->Shade() * .5f;
+						}
+					}
+					//else finalColor = materials[closestHit.materialIndex]->Shade();
 				}
 				//finalColor = { scaled_t, scaled_t, scaled_t };
 			}
@@ -93,4 +102,18 @@ void Renderer::Render(Scene* pScene) const
 bool Renderer::SaveBufferToImage() const
 {
 	return SDL_SaveBMP(m_pBuffer, "RayTracing_Buffer.bmp");
+}
+
+void Renderer::CycleLightingMode()
+{
+	if (int(m_CurrentLightingMode) < 3)
+	{
+		int(m_CurrentLightingMode) + 1;
+	}
+	else int(m_CurrentLightingMode) = 0;
+}
+
+void Renderer::ToggleShadows()
+{
+	m_ShadowsEnabled = !m_ShadowsEnabled;
 }
