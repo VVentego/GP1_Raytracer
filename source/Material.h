@@ -86,7 +86,8 @@ namespace dae
 		{
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
-			return {};
+			return { BRDF::Lambert(m_DiffuseReflectance, m_DiffuseColor) 
+				+ BRDF::Phong(m_SpecularReflectance, m_PhongExponent, l, -v, hitRecord.normal) };
 		}
 
 	private:
@@ -111,7 +112,34 @@ namespace dae
 		{
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
-			return {};
+			Vector3 h = v + l;
+			h = h.Normalized();
+
+			ColorRGB f0{ m_Albedo };
+
+			if (m_Metalness == 0.f)
+			{
+				f0 = { .04f, .04f, .04f };
+			}
+
+			const float a = Square(m_Roughness);
+			const float D{ BRDF::NormalDistribution_GGX(hitRecord.normal, h, a) };
+			const ColorRGB F{ BRDF::FresnelFunction_Schlick(h, v, f0) };
+			const float G{ BRDF::GeometryFunction_Smith(hitRecord.normal, v, l, a) };
+
+			ColorRGB DFG = D * F * G;
+
+			ColorRGB specular = DFG / (4.f * Vector3::Dot(v, hitRecord.normal) * Vector3::Dot(l, hitRecord.normal));
+
+
+			if (m_Metalness == 0.f)
+			{
+				return specular * m_Albedo;
+			}	
+
+			ColorRGB kd = ColorRGB{ 1.f, 1.f, 1.f } - F;
+
+			return { BRDF::Lambert(kd, m_Albedo) + specular };
 		}
 
 	private:

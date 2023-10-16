@@ -21,7 +21,7 @@ namespace dae
 
 		Vector3 origin{};
 		float fovAngle{ 45.f };
-		float fieldOfView{ tanf((fovAngle * M_PI / 180.f) / 2.f) };
+		float fieldOfView{ tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f) };
 
 		bool foVChanged{ false };
 
@@ -127,7 +127,7 @@ namespace dae
 			if (mouseState == SDL_BUTTON(2) && mouseY > 0)
 			{
 				fovAngle += foVStepSize;
-				fieldOfView = tanf((fovAngle * M_PI / 180.f) / 2.f);
+				fieldOfView = tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f);
 
 				if (fovAngle > foVMax)
 				{
@@ -137,7 +137,7 @@ namespace dae
 			if (mouseState == SDL_BUTTON(2) && mouseY < 0)
 			{
 				fovAngle -= foVStepSize;
-				fieldOfView = tanf((fovAngle * M_PI / 180.f) / 2.f);
+				fieldOfView = tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f);
 
 				if (fovAngle < foVMin)
 				{

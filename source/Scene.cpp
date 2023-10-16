@@ -29,11 +29,11 @@ namespace dae {
 	void dae::Scene::GetClosestHit(const Ray& ray, HitRecord& closestHit) const
 	{
 		//todo W1
-		for (Sphere s : m_SphereGeometries)
+		for (Sphere const &s : m_SphereGeometries)
 		{
 			dae::GeometryUtils::HitTest_Sphere(s, ray, closestHit, false);
 		}
-		for (Plane p : m_PlaneGeometries)
+		for (Plane const &p : m_PlaneGeometries)
 		{
 			dae::GeometryUtils::HitTest_Plane(p, ray, closestHit, false);
 		}
@@ -43,12 +43,12 @@ namespace dae {
 	{
 		//todo W3
 
-		for (Sphere s : m_SphereGeometries)
+		for (Sphere const &s : m_SphereGeometries)
 		{
 			if (dae::GeometryUtils::HitTest_Sphere(s, ray) == true)
 				return true;
 		}
-		for (Plane p : m_PlaneGeometries)
+		for (Plane const &p : m_PlaneGeometries)
 		{
 			if (dae::GeometryUtils::HitTest_Plane(p, ray) == true)
 				return true;
@@ -198,6 +198,14 @@ namespace dae {
 		AddPlane(Vector3{ 0.f, 10.f, 0.f }, Vector3{ 0.f, -1.f, 0.f }, matLambert_GrayBlue); //TOP
 		AddPlane(Vector3{ 5.f, 0.f, 0.f }, Vector3{ -1.f, 0.f, 0.f }, matLambert_GrayBlue); //RIGHT
 		AddPlane(Vector3{ -5.f, 0.f, 0.f }, Vector3{ 1.f, 0.f, 0.f }, matLambert_GrayBlue); //LEFT
+
+		//const auto matLambertPhong1 = AddMaterial(new Material_LambertPhong(colors::Blue, 0.5f, 0.5f, 3.f));
+		//const auto matLambertPhong2 = AddMaterial(new Material_LambertPhong(colors::Blue, 0.5f, 0.5f, 1.5f));
+		//const auto matLambertPhong3 = AddMaterial(new Material_LambertPhong(colors::Blue, 0.5f, 0.5f, 60.f));
+
+		//AddSphere(Vector3{ -1.75f, 1.f, 0.f }, .75f, matLambertPhong1);
+		//AddSphere(Vector3{ 0.f, 1.f, 0.f }, .75f, matLambertPhong2);
+		//AddSphere(Vector3{ 1.75f, 1.f, 0.f }, .75f, matLambertPhong3);
 
 		AddSphere(Vector3{ -1.75f, 1.f, 0.f }, .75f, matCT_GrayRoughMetal);
 		AddSphere(Vector3{ 0.f, 1.f, 0.f }, .75f, matCT_GrayMediumMetal);

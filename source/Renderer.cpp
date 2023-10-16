@@ -59,24 +59,36 @@ void Renderer::Render(Scene* pScene) const
 
 			if (closestHit.didHit == true)
 			{
-				for (Light l : lights)
+				for (Light const &l : lights)
 				{
 					Vector3 lightDirection = LightUtils::GetDirectionToLight(l, closestHit.origin);
 					const float lightOffset{ .01f };
 
 					Ray lightRay{ closestHit.origin + closestHit.normal * lightOffset, lightDirection.Normalized(), .0001f, lightDirection.Magnitude() };
+
+					float lambertCosLaw = Vector3::Dot(closestHit.normal, lightRay.direction);
 					switch (m_CurrentLightingMode)
 					{
+					case (LightingMode::ObservedArea):
+						if (lambertCosLaw > 0) finalColor += ColorRGB{ lambertCosLaw, lambertCosLaw, lambertCosLaw };
+						break;
+					case(LightingMode::Radiance):
+						if (lambertCosLaw > 0) finalColor += LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+						break;
+					case (LightingMode::BDRF):
+						if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), viewRay.direction.Normalized());
+						break;
 					case (LightingMode::Combined):
-						finalColor += LightUtils::GetRadiance(l, closestHit.origin) * materials[closestHit.materialIndex]->Shade() * Vector3::Dot(closestHit.normal, lightRay.direction);
+						if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), viewRay.direction.Normalized()) * LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
 						break;
 					}
+
 
 					if (m_ShadowsEnabled == true)
 					{
 						if (pScene->DoesHit(lightRay) == true)
 						{
-							finalColor = materials[closestHit.materialIndex]->Shade() * .5f;
+							finalColor = finalColor * .5f;
 						}
 					}
 					//else finalColor = materials[closestHit.materialIndex]->Shade();
@@ -106,11 +118,16 @@ bool Renderer::SaveBufferToImage() const
 
 void Renderer::CycleLightingMode()
 {
-	if (int(m_CurrentLightingMode) < 3)
+	if (static_cast<int>(m_CurrentLightingMode) < 3)
 	{
-		int(m_CurrentLightingMode) + 1;
+		m_CurrentLightingMode = static_cast<LightingMode>(++m_CurrentLightingModeInt);
 	}
-	else int(m_CurrentLightingMode) = 0;
+
+	else
+	{
+		m_CurrentLightingModeInt = 0;
+		m_CurrentLightingMode = static_cast<LightingMode>(m_CurrentLightingModeInt);
+	}
 }
 
 void Renderer::ToggleShadows()

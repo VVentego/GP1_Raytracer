@@ -16,9 +16,8 @@ namespace dae
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
 			ColorRGB finalColor = cd * kd;
-			finalColor /= M_PI;
 
-			return { finalColor };
+			return { finalColor / float(M_PI) };
 		}
 
 		static ColorRGB Lambert(const ColorRGB& kd, const ColorRGB& cd)
@@ -26,9 +25,9 @@ namespace dae
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
 			ColorRGB finalColor = cd * kd;
-			finalColor /= M_PI;
 
-			return { finalColor };
+
+			return { finalColor / float(M_PI) };
 		}
 
 		/**
@@ -43,8 +42,12 @@ namespace dae
 		static ColorRGB Phong(float ks, float exp, const Vector3& l, const Vector3& v, const Vector3& n)
 		{
 			//todo: W3
-			//assert(false && "Not Implemented Yet");
-			return {};
+
+			const Vector3 reflect{ l - (2.f * Vector3::Dot(n, l)) * n };
+			const float cosA{ Vector3::Dot(reflect, v) };
+
+
+			return { ks * pow(cosA,exp) };
 		}
 
 		/**
@@ -58,7 +61,11 @@ namespace dae
 		{
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
-			return {};
+			float hDotVPower5{ pow((1.f - Vector3::Dot(h,v)), 5.f) };
+			ColorRGB denominator{ (ColorRGB{1.f, 1.f , 1.f} - f0) * hDotVPower5 };
+
+
+			return { f0 + denominator };
 		}
 
 		/**
@@ -71,8 +78,12 @@ namespace dae
 		static float NormalDistribution_GGX(const Vector3& n, const Vector3& h, float roughness)
 		{
 			//todo: W3
-			//assert(false && "Not Implemented Yet");
-			return {};
+			//assert(false && "Not Implemented Yet");	
+			float nDotH{ Vector3::Dot(n,h) };
+			float alphaSquared{ Square(roughness) };
+			float denominator{ float(M_PI) * Square(Square(nDotH) * alphaSquared - 1.f) + 1.f};
+
+			return { alphaSquared / denominator };
 		}
 
 
@@ -87,7 +98,10 @@ namespace dae
 		{
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
-			return {};
+			float nDotV{ Vector3::Dot(n,v) };
+			float k{ Square(roughness + 1) / 8.f };
+
+			return { nDotV / (nDotV * (1.f - k) + k) };
 		}
 
 		/**
@@ -102,7 +116,10 @@ namespace dae
 		{
 			//todo: W3
 			//assert(false && "Not Implemented Yet");
-			return {};
+			float shadowing{ GeometryFunction_SchlickGGX(n, v, roughness) };
+			float masking{ GeometryFunction_SchlickGGX(n, l, roughness) };
+
+			return { shadowing * masking };
 		}
 
 	}
