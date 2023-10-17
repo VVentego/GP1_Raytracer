@@ -17,7 +17,7 @@ namespace dae
 			//assert(false && "Not Implemented Yet");
 			ColorRGB finalColor = cd * kd;
 
-			return { finalColor / float(M_PI) };
+			return { finalColor / PI };
 		}
 
 		static ColorRGB Lambert(const ColorRGB& kd, const ColorRGB& cd)
@@ -27,7 +27,7 @@ namespace dae
 			ColorRGB finalColor = cd * kd;
 
 
-			return { finalColor / float(M_PI) };
+			return { finalColor / PI };
 		}
 
 		/**
@@ -44,8 +44,8 @@ namespace dae
 			//todo: W3
 
 			const Vector3 reflect{ l - (2.f * Vector3::Dot(n, l)) * n };
-			const float cosA{ Vector3::Dot(reflect, v) };
-
+			float cosA{ Vector3::Dot(reflect, -v) };
+			cosA = std::max(0.f, cosA);
 
 			return { ks * pow(cosA,exp) };
 		}
@@ -81,7 +81,8 @@ namespace dae
 			//assert(false && "Not Implemented Yet");	
 			float nDotH{ Vector3::Dot(n,h) };
 			float alphaSquared{ Square(roughness) };
-			float denominator{ float(M_PI) * Square(Square(nDotH) * alphaSquared - 1.f) + 1.f};
+			float denominator{ float(M_PI) * Square(Square(nDotH) * (alphaSquared - 1.f) + 1.f)};
+			nDotH = std::max(0.f, nDotH);
 
 			return { alphaSquared / denominator };
 		}
@@ -100,6 +101,7 @@ namespace dae
 			//assert(false && "Not Implemented Yet");
 			float nDotV{ Vector3::Dot(n,v) };
 			float k{ Square(roughness + 1) / 8.f };
+			nDotV = std::max(0.f, nDotV);
 
 			return { nDotV / (nDotV * (1.f - k) + k) };
 		}

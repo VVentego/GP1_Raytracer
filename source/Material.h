@@ -124,7 +124,7 @@ namespace dae
 
 			const float a = Square(m_Roughness);
 			const float D{ BRDF::NormalDistribution_GGX(hitRecord.normal, h, a) };
-			const ColorRGB F{ BRDF::FresnelFunction_Schlick(h, v, f0) };
+			ColorRGB F{ BRDF::FresnelFunction_Schlick(h, v, f0) };
 			const float G{ BRDF::GeometryFunction_Smith(hitRecord.normal, v, l, a) };
 
 			ColorRGB DFG = D * F * G;
@@ -132,12 +132,12 @@ namespace dae
 			ColorRGB specular = DFG / (4.f * Vector3::Dot(v, hitRecord.normal) * Vector3::Dot(l, hitRecord.normal));
 
 
-			if (m_Metalness == 0.f)
+			/*if (m_Metalness == 0.f)
 			{
 				return specular * m_Albedo;
-			}	
+			}	*/
 
-			ColorRGB kd = ColorRGB{ 1.f, 1.f, 1.f } - F;
+			ColorRGB kd{ (m_Metalness > 0.99f ? colors::Black : colors::White - F) };
 
 			return { BRDF::Lambert(kd, m_Albedo) + specular };
 		}

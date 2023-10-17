@@ -101,7 +101,43 @@ namespace dae
 		inline bool HitTest_Triangle(const Triangle& triangle, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W5
-			assert(false && "No Implemented Yet!");
+			const Vector3 a{ triangle.v1 - triangle.v0 },
+				b{ triangle.v2 - triangle.v0 };
+
+			const Vector3 normal{ Vector3::Cross(a,b) };
+
+			if (AreEqual(Vector3::Dot(normal, ray.direction), 0)) return false;
+
+			const float t { Vector3::Dot((triangle.v0 - ray.origin), normal) / Vector3::Dot(ray.direction, normal)};
+
+			if (t < ray.min || t > ray.max) return false;
+
+			const Vector3 P{ ray.origin + ray.direction * t };
+
+			Vector3 e{ triangle.v1 - triangle.v0 };
+			Vector3 p2{ P - triangle.v0 };
+
+			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
+
+			e = triangle.v2 - triangle.v1;
+			p2 = P - triangle.v1;
+
+			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
+
+			Vector3 e = triangle.v0 - triangle.v2;
+			Vector3 p2 = P - triangle.v2;
+
+			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
+
+			switch (triangle.cullMode)
+			{
+				case TriangleCullMode::BackFaceCulling:
+					break;
+				case TriangleCullMode::FrontFaceCulling:
+					break;
+				case TriangleCullMode::NoCulling:
+					break;
+			}
 			return false;
 		}
 
