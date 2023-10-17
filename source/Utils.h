@@ -124,18 +124,42 @@ namespace dae
 
 			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
 
-			Vector3 e = triangle.v0 - triangle.v2;
-			Vector3 p2 = P - triangle.v2;
+			e = triangle.v0 - triangle.v2;
+			p2 = P - triangle.v2;
 
 			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
 
 			switch (triangle.cullMode)
 			{
 				case TriangleCullMode::BackFaceCulling:
+					if (Vector3::Dot(normal, ray.direction) > 0)
+					{
+						if (ignoreHitRecord == true) return true;
+						hitRecord.didHit = true;
+						hitRecord.origin = P;
+						hitRecord.materialIndex = triangle.materialIndex;
+						hitRecord.normal = triangle.normal;
+						hitRecord.t = t;
+					}
 					break;
 				case TriangleCullMode::FrontFaceCulling:
+					if (Vector3::Dot(normal, ray.direction) < 0)
+					{
+						if (ignoreHitRecord == true) return true;
+						hitRecord.didHit = true;
+						hitRecord.origin = P;
+						hitRecord.materialIndex = triangle.materialIndex;
+						hitRecord.normal = triangle.normal;
+						hitRecord.t = t;
+					}
 					break;
 				case TriangleCullMode::NoCulling:
+						if (ignoreHitRecord == true) return true;
+						hitRecord.didHit = true;
+						hitRecord.origin = P;
+						hitRecord.materialIndex = triangle.materialIndex;
+						hitRecord.normal = triangle.normal;
+						hitRecord.t = t;
 					break;
 			}
 			return false;
@@ -151,7 +175,7 @@ namespace dae
 		inline bool HitTest_TriangleMesh(const TriangleMesh& mesh, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W5
-			assert(false && "No Implemented Yet!");
+
 			return false;
 		}
 

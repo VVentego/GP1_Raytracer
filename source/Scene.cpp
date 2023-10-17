@@ -6,8 +6,8 @@ namespace dae {
 
 #pragma region Base Scene
 	//Initialize Scene with Default Solid Color Material (RED)
-	Scene::Scene():
-		m_Materials({ new Material_SolidColor({1,0,0})})
+	Scene::Scene() :
+		m_Materials({ new Material_SolidColor({1,0,0}) })
 	{
 		m_SphereGeometries.reserve(32);
 		m_PlaneGeometries.reserve(32);
@@ -17,7 +17,7 @@ namespace dae {
 
 	Scene::~Scene()
 	{
-		for(auto& pMaterial : m_Materials)
+		for (auto& pMaterial : m_Materials)
 		{
 			delete pMaterial;
 			pMaterial = nullptr;
@@ -29,13 +29,17 @@ namespace dae {
 	void dae::Scene::GetClosestHit(const Ray& ray, HitRecord& closestHit) const
 	{
 		//todo W1
-		for (Sphere const &s : m_SphereGeometries)
+		for (Sphere const& s : m_SphereGeometries)
 		{
 			dae::GeometryUtils::HitTest_Sphere(s, ray, closestHit, false);
 		}
-		for (Plane const &p : m_PlaneGeometries)
+		for (Plane const& p : m_PlaneGeometries)
 		{
 			dae::GeometryUtils::HitTest_Plane(p, ray, closestHit, false);
+		}
+		for (TriangleMesh const& t : triangleMesh)
+		{
+			dae::GeometryUtils::HitTest_TriangleMesh(t, ray, closestHit, false);
 		}
 	}
 
@@ -43,14 +47,19 @@ namespace dae {
 	{
 		//todo W3
 
-		for (Sphere const &s : m_SphereGeometries)
+		for (Sphere const& s : m_SphereGeometries)
 		{
 			if (dae::GeometryUtils::HitTest_Sphere(s, ray) == true)
 				return true;
 		}
-		for (Plane const &p : m_PlaneGeometries)
+		for (Plane const& p : m_PlaneGeometries)
 		{
 			if (dae::GeometryUtils::HitTest_Plane(p, ray) == true)
+				return true;
+		}
+		for (TriangleMesh const& t : m_TriangleMeshGeometries)
+		{
+			if (dae::GeometryUtils::HitTest_TriangleMesh(t, ray) == true)
 				return true;
 		}
 
@@ -125,7 +134,7 @@ namespace dae {
 #pragma region SCENE W1
 	void Scene_W1::Initialize()
 	{
-				//default: Material id0 >> SolidColor Material (RED)
+		//default: Material id0 >> SolidColor Material (RED)
 		constexpr unsigned char matId_Solid_Red = 0;
 		const unsigned char matId_Solid_Blue = AddMaterial(new Material_SolidColor{ colors::Blue });
 
@@ -144,7 +153,9 @@ namespace dae {
 		AddPlane({ 0.f, 75.f, 0.f }, { 0.f, -1.f,0.f }, matId_Solid_Yellow);
 		AddPlane({ 0.f, 0.f, 125.f }, { 0.f, 0.f,-1.f }, matId_Solid_Magenta);
 	}
+#pragma endregion
 
+#pragma region Scene W2
 	void Scene_W2::Initialize()
 	{
 		m_Camera.origin = { 0.f, 3.f, -9.f };
@@ -176,7 +187,9 @@ namespace dae {
 		//Light
 		AddPointLight({ 0.f, 5.f, -5.f }, 70.f, colors::White);
 	}
+#pragma endregion
 
+#pragma region Scene W3
 	void Scene_W3::Initialize()
 	{
 		sceneName = "Week 3";
@@ -216,6 +229,73 @@ namespace dae {
 
 
 
+		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
+		AddPointLight(Vector3{ -2.5f, 5.f, -5.f }, 70.f, ColorRGB{ 1.f, .8f, .45f }); //Front Light Left
+		AddPointLight(Vector3{ 2.5f, 2.5f, -5.f }, 50.f, ColorRGB{ .34f, .47f, .68f });
+	}
+#pragma endregion
+
+#pragma region Scene W4
+	void Scene_W4_TestScene::Initialize()
+	{
+		m_Camera.origin = { 0.f,1.f,-5.f };
+		m_Camera.fovAngle = 45.f;
+
+		//Materials
+		const auto matLambert_GrayBlue = AddMaterial(new Material_Lambert({ .49f, 0.57f, 0.57f }, 1.f));
+		const auto matLambert_White = AddMaterial(new Material_Lambert(colors::White, 1.f));
+
+		//Planes
+		AddPlane(Vector3{ 0.f, 0.f, 10.f }, Vector3{ 0.f, 0.f, -1.f }, matLambert_GrayBlue); //BACK
+		AddPlane(Vector3{ 0.f, 0.f, 0.f }, Vector3{ 0.f, 1.f, 0.f }, matLambert_GrayBlue); //BOTTOM
+		AddPlane(Vector3{ 0.f, 10.f, 0.f }, Vector3{ 0.f, -1.f, 0.f }, matLambert_GrayBlue); //TOP
+		AddPlane(Vector3{ 5.f, 0.f, 0.f }, Vector3{ -1.f, 0.f, 0.f }, matLambert_GrayBlue); //RIGHT
+		AddPlane(Vector3{ -5.f, 0.f, 0.f }, Vector3{ 1.f, 0.f, 0.f }, matLambert_GrayBlue); //LEFT
+
+		////Triangle (Temp)
+		////===============
+		//auto triangle = Triangle{ {-.75f,.5f,.0f},{-.75f,2.f, .0f}, {.75f,.5f,0.f} };
+		//triangle.cullMode = TriangleCullMode::FrontFaceCulling;
+		//triangle.materialIndex = matLambert_White;
+
+		//m_Triangles.emplace_back(triangle);
+
+		//Triangle Mesh
+		//=============
+		m_pMesh = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
+		m_pMesh->positions = {
+			{-.75f,-1.f,.0f},  //V0
+			{-.75f,1.f, .0f},  //V2
+			{.75f,1.f,1.f},    //V3
+			{.75f,-1.f,0.f} }; //V4
+
+		//pMesh->indices = {
+		//	0,1,2, //Triangle 1
+		//	0,2,3  //Triangle 2
+		//};
+
+		m_pMesh->CalculateNormals();
+
+		//pMesh->Translate({ 0.f,1.5f,0.f });
+		m_pMesh->UpdateTransforms();
+
+		////OBJ
+		////===
+		//pMesh = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
+		//Utils::ParseOBJ("Resources/simple_cube.obj",
+		////Utils::ParseOBJ("Resources/simple_object.obj",
+		//	pMesh->positions, 
+		//	pMesh->normals, 
+		//	pMesh->indices);
+
+		////No need to Calculate the normals, these are calculated inside the ParseOBJ function
+		//pMesh->UpdateTransforms();
+
+		//pMesh->Scale({ .7f,.7f,.7f });
+		//pMesh->Translate({ .0f,1.f,0.f });
+
+
+		//Light
 		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
 		AddPointLight(Vector3{ -2.5f, 5.f, -5.f }, 70.f, ColorRGB{ 1.f, .8f, .45f }); //Front Light Left
 		AddPointLight(Vector3{ 2.5f, 2.5f, -5.f }, 50.f, ColorRGB{ .34f, .47f, .68f });
