@@ -47,17 +47,18 @@ namespace dae
 
 		std::vector<Plane> m_PlaneGeometries{};
 		std::vector<Sphere> m_SphereGeometries{};
-		std::vector<TriangleMesh*> m_TriangleMeshGeometries{};
+		std::vector<TriangleMesh> m_TriangleMeshGeometries{};
 		std::vector<Light> m_Lights{};
 		std::vector<Material*> m_Materials{};
-
-		TriangleMesh* m_pMesh{};
+		TriangleMesh* m_BunnyMesh{};
 
 		Camera m_Camera{};
 
 		Sphere* AddSphere(const Vector3& origin, float radius, unsigned char materialIndex = 0);
 		Plane* AddPlane(const Vector3& origin, const Vector3& normal, unsigned char materialIndex = 0);
 		TriangleMesh* AddTriangleMesh(TriangleCullMode cullMode, unsigned char materialIndex = 0);
+
+
 
 		Light* AddPointLight(const Vector3& origin, float intensity, const ColorRGB& color);
 		Light* AddDirectionalLight(const Vector3& direction, float intensity, const ColorRGB& color);
@@ -120,6 +121,43 @@ namespace dae
 		Scene_W4_TestScene& operator=(const Scene_W4_TestScene&) = delete;
 		Scene_W4_TestScene& operator=(Scene_W4_TestScene&) noexcept = delete;
 
+		void Update(Timer* pTimer) override;
+		void Initialize() override;
+
+	private:
+		TriangleMesh* m_pMesh{};
+	};
+
+	class Scene_W4_ReferenceScene final : public Scene
+	{
+	public:
+		Scene_W4_ReferenceScene() = default;
+		~Scene_W4_ReferenceScene() override = default;
+
+		Scene_W4_ReferenceScene(const Scene_W4_ReferenceScene&) = delete;
+		Scene_W4_ReferenceScene(Scene_W4_ReferenceScene&&) noexcept = delete;
+		Scene_W4_ReferenceScene& operator=(const Scene_W4_ReferenceScene&) = delete;
+		Scene_W4_ReferenceScene& operator=(Scene_W4_ReferenceScene&) noexcept = delete;
+
+		void Update(Timer* pTimer) override;
+		void Initialize() override;
+
+	private:
+		std::vector<TriangleMesh*> m_TriangleMeshGeometries;
+	};
+
+	class Scene_W4_BunnyScene final : public Scene
+	{
+	public:
+		Scene_W4_BunnyScene() = default;
+		~Scene_W4_BunnyScene() override = default;
+
+		Scene_W4_BunnyScene(const Scene_W4_BunnyScene&) = delete;
+		Scene_W4_BunnyScene(Scene_W4_BunnyScene&&) noexcept = delete;
+		Scene_W4_BunnyScene& operator=(const Scene_W4_BunnyScene&) = delete;
+		Scene_W4_BunnyScene& operator=(Scene_W4_BunnyScene&) noexcept = delete;
+
+		void Update(Timer* pTimer) override;
 		void Initialize() override;
 	};
 }

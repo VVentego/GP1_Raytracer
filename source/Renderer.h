@@ -44,8 +44,8 @@ namespace dae
 			Combined
 		};
 
-		LightingMode m_CurrentLightingMode{ LightingMode::ObservedArea };
-		int m_CurrentLightingModeInt{ 0 };
+		LightingMode m_CurrentLightingMode{ LightingMode::Combined };
+		int m_CurrentLightingModeInt{ 3 };
 		bool m_ShadowsEnabled{ true	};
 	};
 }

@@ -85,9 +85,27 @@ void Renderer::Render(Scene* pScene) const
 							break;
 						}
 					}
-					//else finalColor = materials[closestHit.materialIndex]->Shade();
+
+					else if (m_ShadowsEnabled == false)
+					{
+						float lambertCosLaw = Vector3::Dot(closestHit.normal, lightRay.direction);
+						switch (m_CurrentLightingMode)
+						{
+						case (LightingMode::ObservedArea):
+							if (lambertCosLaw > 0) finalColor += ColorRGB{ lambertCosLaw, lambertCosLaw, lambertCosLaw };
+							break;
+						case(LightingMode::Radiance):
+							if (lambertCosLaw > 0) finalColor += LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+							break;
+						case (LightingMode::BDRF):
+							if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized());
+							break;
+						case (LightingMode::Combined):
+							if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized()) * LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+							break;
+						}
+					}
 				}
-				//finalColor = { scaled_t, scaled_t, scaled_t };
 			}
 
 			//Update Color in Buffer

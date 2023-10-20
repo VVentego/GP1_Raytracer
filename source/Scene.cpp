@@ -37,10 +37,12 @@ namespace dae {
 		{
 			dae::GeometryUtils::HitTest_Plane(p, ray, closestHit, false);
 		}
-		for (TriangleMesh const& t : triangleMesh)
+		for (TriangleMesh const& m : m_TriangleMeshGeometries)
 		{
-			dae::GeometryUtils::HitTest_TriangleMesh(t, ray, closestHit, false);
+			dae::GeometryUtils::HitTest_TriangleMesh(m, ray, closestHit, false);
 		}
+
+		if(m_BunnyMesh != nullptr) dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray, closestHit, false);
 	}
 
 	bool Scene::DoesHit(const Ray& ray) const
@@ -57,11 +59,12 @@ namespace dae {
 			if (dae::GeometryUtils::HitTest_Plane(p, ray) == true)
 				return true;
 		}
-		for (TriangleMesh const& t : m_TriangleMeshGeometries)
+		for (TriangleMesh const &m : m_TriangleMeshGeometries)
 		{
-			if (dae::GeometryUtils::HitTest_TriangleMesh(t, ray) == true)
+			if (dae::GeometryUtils::HitTest_TriangleMesh(m, ray) == true)
 				return true;
 		}
+		if (m_BunnyMesh != nullptr) dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray);
 
 		return false;
 	}
@@ -262,43 +265,167 @@ namespace dae {
 
 		//Triangle Mesh
 		//=============
-		m_pMesh = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
-		m_pMesh->positions = {
-			{-.75f,-1.f,.0f},  //V0
-			{-.75f,1.f, .0f},  //V2
-			{.75f,1.f,1.f},    //V3
-			{.75f,-1.f,0.f} }; //V4
+		//m_pMesh = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
+		//m_pMesh->positions = {
+		//	{-.75f,-1.f,.0f},  //V0
+		//	{-.75f,1.f, .0f},  //V2
+		//	{.75f,1.f,1.f},    //V3
+		//	{.75f,-1.f,0.f} }; //V4
 
-		//pMesh->indices = {
+		//m_pMesh->indices = {
 		//	0,1,2, //Triangle 1
 		//	0,2,3  //Triangle 2
 		//};
 
-		m_pMesh->CalculateNormals();
+		//m_pMesh->CalculateNormals();
 
-		//pMesh->Translate({ 0.f,1.5f,0.f });
-		m_pMesh->UpdateTransforms();
+		//m_pMesh->Translate({ 0.f,1.5f,0.f });
+		//m_pMesh->UpdateTransforms();
 
 		////OBJ
 		////===
-		//pMesh = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
-		//Utils::ParseOBJ("Resources/simple_cube.obj",
-		////Utils::ParseOBJ("Resources/simple_object.obj",
-		//	pMesh->positions, 
-		//	pMesh->normals, 
-		//	pMesh->indices);
+		m_pMesh = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
+		Utils::ParseOBJ("Resources/simple_cube.obj",
+		//Utils::ParseOBJ("Resources/simple_object.obj",
+			m_pMesh->positions, 
+			m_pMesh->normals, 
+			m_pMesh->indices);
 
-		////No need to Calculate the normals, these are calculated inside the ParseOBJ function
-		//pMesh->UpdateTransforms();
+		//No need to Calculate the normals, these are calculated inside the ParseOBJ function
+		m_pMesh->UpdateTransforms();
 
-		//pMesh->Scale({ .7f,.7f,.7f });
-		//pMesh->Translate({ .0f,1.f,0.f });
+		m_pMesh->Scale({ .7f,.7f,.7f });
+		m_pMesh->Translate({ .0f,1.f,0.f });
 
 
 		//Light
 		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
 		AddPointLight(Vector3{ -2.5f, 5.f, -5.f }, 70.f, ColorRGB{ 1.f, .8f, .45f }); //Front Light Left
 		AddPointLight(Vector3{ 2.5f, 2.5f, -5.f }, 50.f, ColorRGB{ .34f, .47f, .68f });
+	}
+
+	void Scene_W4_TestScene::Update(Timer* pTimer)
+	{
+		Scene::Update(pTimer);
+
+		m_pMesh->RotateY(PI_DIV_2 * pTimer->GetTotal());
+		m_pMesh->UpdateTransforms();
+	}
+#pragma endregion
+
+#pragma region Scene W4 Reference
+	void Scene_W4_ReferenceScene::Initialize()
+	{
+		sceneName = "Reference Scene";
+		m_Camera.origin = { 0,3,-9 };
+		m_Camera.fovAngle = 45.f;
+
+		const auto matCT_GrayRoughMetal = AddMaterial(new Material_CookTorrence({ .972f, .960f, .915f }, 1.f, 1.f));
+		const auto matCT_GrayMediumMetal = AddMaterial(new Material_CookTorrence({ .972f, .960f, .915f }, 1.f, .6f));
+		const auto matCT_GraySmoothMetal = AddMaterial(new Material_CookTorrence({ .972f, .960f, .915f }, 1.f, .1f));
+		const auto matCT_GrayRoughPlastic = AddMaterial(new Material_CookTorrence({ .75f, .75f, .75f }, .0f, 1.f));
+		const auto matCT_GrayMediumPlastic = AddMaterial(new Material_CookTorrence({ .75f, .75f, .75f }, .0f, .6f));
+		const auto matCT_GraySmoothPlastic = AddMaterial(new Material_CookTorrence({ .75f, .75f, .75f }, .0f, .1f));
+
+		const auto matLambert_GrayBlue = AddMaterial(new Material_Lambert({ .49f, 0.57f, 0.57f }, 1.f));
+		const auto matLambert_White = AddMaterial(new Material_Lambert(colors::White, 1.f));
+
+		AddPlane(Vector3{ 0.f, 0.f, 10.f }, Vector3{ 0.f, 0.f, -1.f }, matLambert_GrayBlue); //BACK
+		AddPlane(Vector3{ 0.f, 0.f, 0.f }, Vector3{ 0.f, 1.f, 0.f }, matLambert_GrayBlue); //BOTTOM
+		AddPlane(Vector3{ 0.f, 10.f, 0.f }, Vector3{ 0.f, -1.f, 0.f }, matLambert_GrayBlue); //TOP
+		AddPlane(Vector3{ 5.f, 0.f, 0.f }, Vector3{ -1.f, 0.f, 0.f }, matLambert_GrayBlue); //RIGHT
+		AddPlane(Vector3{ -5.f, 0.f, 0.f }, Vector3{ 1.f, 0.f, 0.f }, matLambert_GrayBlue); //LEFT
+
+		AddSphere(Vector3{ -1.75f, 1.f, 0.f }, .75f, matCT_GrayRoughMetal);
+		AddSphere(Vector3{ 0.f, 1.f, 0.f }, .75f, matCT_GrayMediumMetal);
+		AddSphere(Vector3{ 1.75f, 1.f, 0.f }, .75f, matCT_GraySmoothMetal);
+		AddSphere(Vector3{ -1.75f, 3.f, 0.f }, .75f, matCT_GrayRoughPlastic);
+		AddSphere(Vector3{ 0.f, 3.f, 0.f }, .75f, matCT_GrayMediumPlastic);
+		AddSphere(Vector3{ 1.75f, 3.f, 0.f }, .75f, matCT_GraySmoothPlastic);
+
+		//CW Winding Order!
+		const Triangle baseTriangle = { Vector3(-.75f, 1.5f, 0.f), Vector3(.75f, 0.f, 0.f), Vector3(-.75f, 0.f, 0.f) };
+
+		m_TriangleMeshGeometries.resize(3);
+
+		m_TriangleMeshGeometries[0] = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
+		m_TriangleMeshGeometries[0]->AppendTriangle(baseTriangle, true);
+		m_TriangleMeshGeometries[0]->Translate({ -1.75f,4.5f,0.f });
+		m_TriangleMeshGeometries[0]->UpdateTransforms();
+
+		m_TriangleMeshGeometries[1] = AddTriangleMesh(TriangleCullMode::FrontFaceCulling, matLambert_White);
+		m_TriangleMeshGeometries[1]->AppendTriangle(baseTriangle, true);
+		m_TriangleMeshGeometries[1]->Translate({ 0.f,4.5f,0.f });
+		m_TriangleMeshGeometries[1]->UpdateTransforms();
+
+		m_TriangleMeshGeometries[2] = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
+		m_TriangleMeshGeometries[2]->AppendTriangle(baseTriangle, true);
+		m_TriangleMeshGeometries[2]->Translate({ 1.75f,4.5f,0.f });
+		m_TriangleMeshGeometries[2]->UpdateTransforms();
+
+		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
+		AddPointLight(Vector3{ -2.5f, 5.f, -5.f }, 70.f, ColorRGB{ 1.f, .8f, .45f }); //Front Light Left
+		AddPointLight(Vector3{ 2.5f, 2.5f, -5.f }, 50.f, ColorRGB{ .34f, .47f, .68f });
+	}
+
+	void Scene_W4_ReferenceScene::Update(Timer* pTimer)
+	{
+		Scene::Update(pTimer);
+
+		const auto yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
+		for (const auto& m : m_TriangleMeshGeometries)
+		{
+			m->RotateY(yawAngle);
+			m->UpdateTransforms();
+		}
+
+		//if (Scene::m_TriangleMeshGeometries.size() < m_TriangleMeshGeometries.size())
+		//	Scene::m_TriangleMeshGeometries.resize(m_TriangleMeshGeometries.size());
+
+		//for (int i{}; i < int(m_TriangleMeshGeometries.size()); ++i) 
+		//{
+		//	Scene::m_TriangleMeshGeometries[i] = *m_TriangleMeshGeometries[i];
+		//}
+	}
+
+	void Scene_W4_BunnyScene::Initialize()
+	{
+		m_Camera.origin = { 0.f,1.f,-5.f };
+		m_Camera.fovAngle = 45.f;
+
+		//Materials
+		const auto matLambert_GrayBlue = AddMaterial(new Material_Lambert({ .49f, 0.57f, 0.57f }, 1.f));
+		const auto matLambert_White = AddMaterial(new Material_Lambert(colors::White, 1.f));
+
+		//Planes
+		AddPlane(Vector3{ 0.f, 0.f, 10.f }, Vector3{ 0.f, 0.f, -1.f }, matLambert_GrayBlue); //BACK
+		AddPlane(Vector3{ 0.f, 0.f, 0.f }, Vector3{ 0.f, 1.f, 0.f }, matLambert_GrayBlue); //BOTTOM
+		AddPlane(Vector3{ 0.f, 10.f, 0.f }, Vector3{ 0.f, -1.f, 0.f }, matLambert_GrayBlue); //TOP
+		AddPlane(Vector3{ 5.f, 0.f, 0.f }, Vector3{ -1.f, 0.f, 0.f }, matLambert_GrayBlue); //RIGHT
+		AddPlane(Vector3{ -5.f, 0.f, 0.f }, Vector3{ 1.f, 0.f, 0.f }, matLambert_GrayBlue); //LEFT
+
+		m_BunnyMesh = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
+		Utils::ParseOBJ("Resources/lowpoly_bunny2.obj",
+			m_BunnyMesh->positions,
+			m_BunnyMesh->normals,
+			m_BunnyMesh->indices);
+
+		//No need to Calculate the normals, these are calculated inside the ParseOBJ function
+		m_BunnyMesh->UpdateTransforms();
+
+		m_BunnyMesh->Scale({ .7f,.7f,.7f });
+		m_BunnyMesh->Translate({ .0f,1.f,0.f });
+
+
+		//Light
+		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
+		AddPointLight(Vector3{ -2.5f, 5.f, -5.f }, 70.f, ColorRGB{ 1.f, .8f, .45f }); //Front Light Left
+		AddPointLight(Vector3{ 2.5f, 2.5f, -5.f }, 50.f, ColorRGB{ .34f, .47f, .68f });
+	}
+
+	void Scene_W4_BunnyScene::Update(Timer* pTimer)
+	{
+		Scene::Update(pTimer);
 	}
 #pragma endregion
 }

@@ -125,8 +125,8 @@ namespace dae {
 	Matrix Matrix::CreateRotationY(float yaw)
 	{
 		//todo W2
-		Vector3 x{ cosf(yaw), 0, -sinf(yaw) },
-			z{ sin(yaw), 0, cosf(yaw) };
+		Vector3 x{ cos(yaw), 0, -sin(yaw) },
+			z{ sin(yaw), 0, cos(yaw) };
 
 		return { x, Vector3::UnitY, z, Vector3::Zero };
 	}

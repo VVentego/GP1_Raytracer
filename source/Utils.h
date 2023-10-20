@@ -12,12 +12,11 @@ namespace dae
 		//SPHERE HIT-TESTS
 		inline bool HitTest_Sphere(const Sphere& sphere, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
-			float discriminant{};
 			const float A{Vector3::Dot(ray.direction, ray.direction)}, 
 				B{Vector3::Dot(ray.direction * 2, ray.origin - sphere.origin)},
 				C{Vector3::Dot((ray.origin - sphere.origin), (ray.origin - sphere.origin)) - (sphere.radius * sphere.radius)};
 
-			discriminant = B * B - 4 * (A * C);
+			const float discriminant = B * B - 4 * (A * C);
 
 			//todo W1
 			//assert(false && "No Implemented Yet!");
@@ -26,7 +25,7 @@ namespace dae
 				if (discriminant > ray.min && discriminant < ray.max)
 				{
 				Vector3 L{ sphere.origin - ray.origin }, odR{ Vector3::Reject(L, ray.direction) };
-					float tCA{ Vector3::Dot(L, ray.direction) }, od{ odR.Magnitude()},
+					float tCA{ Vector3::Dot(L, ray.direction) }, od{ odR.Normalize() },
 						tHC{sqrtf(sphere.radius * sphere.radius - od * od)};
 					float t0{ tCA - tHC };
 
@@ -66,7 +65,7 @@ namespace dae
 		inline bool HitTest_Plane(const Plane& plane, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W1
-			float t = Vector3::Dot((plane.origin - ray.origin), plane.normal) / (Vector3::Dot(ray.direction, plane.normal));
+			const float t = Vector3::Dot((plane.origin - ray.origin), plane.normal) / (Vector3::Dot(ray.direction, plane.normal));
 
 			if (t > ray.min && t < ray.max)
 			{
@@ -101,10 +100,10 @@ namespace dae
 		inline bool HitTest_Triangle(const Triangle& triangle, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W5
-			const Vector3 a{ triangle.v1 - triangle.v0 },
-				b{ triangle.v2 - triangle.v0 };
+			const Vector3& a{ triangle.v1 - triangle.v0 };
+			const Vector3 &b{ triangle.v2 - triangle.v0 };
 
-			const Vector3 normal{ Vector3::Cross(a,b) };
+			const Vector3 &normal{ Vector3::Cross(a,b) };
 
 			if (AreEqual(Vector3::Dot(normal, ray.direction), 0)) return false;
 
@@ -112,7 +111,7 @@ namespace dae
 
 			if (t < ray.min || t > ray.max) return false;
 
-			const Vector3 P{ ray.origin + ray.direction * t };
+			const Vector3 &P{ ray.origin + ray.direction * t };
 
 			Vector3 e{ triangle.v1 - triangle.v0 };
 			Vector3 p2{ P - triangle.v0 };
@@ -132,34 +131,43 @@ namespace dae
 			switch (triangle.cullMode)
 			{
 				case TriangleCullMode::BackFaceCulling:
-					if (Vector3::Dot(normal, ray.direction) > 0)
+					if (Vector3::Dot(normal, ray.direction) > 0 && t < hitRecord.t)
 					{
-						if (ignoreHitRecord == true) return true;
+						if (ignoreHitRecord) return true;
+
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
 						hitRecord.materialIndex = triangle.materialIndex;
 						hitRecord.normal = triangle.normal;
 						hitRecord.t = t;
+						return true;
 					}
 					break;
 				case TriangleCullMode::FrontFaceCulling:
-					if (Vector3::Dot(normal, ray.direction) < 0)
+					if (Vector3::Dot(normal, ray.direction) < 0 && t < hitRecord.t)
 					{
-						if (ignoreHitRecord == true) return true;
+						if (ignoreHitRecord) return true;
+
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
 						hitRecord.materialIndex = triangle.materialIndex;
 						hitRecord.normal = triangle.normal;
 						hitRecord.t = t;
+						return true;
 					}
 					break;
 				case TriangleCullMode::NoCulling:
-						if (ignoreHitRecord == true) return true;
+					if (t < hitRecord.t)
+					{
+						if (ignoreHitRecord) return true;
+
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
 						hitRecord.materialIndex = triangle.materialIndex;
 						hitRecord.normal = triangle.normal;
 						hitRecord.t = t;
+						return true;
+					}
 					break;
 			}
 			return false;
@@ -175,6 +183,18 @@ namespace dae
 		inline bool HitTest_TriangleMesh(const TriangleMesh& mesh, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W5
+			for (int i{}; i < int(mesh.indices.size()); i += 3)
+			{
+				const int iDx1{ mesh.indices[i] },
+					const iDx2{ mesh.indices[i + 1] },
+					const iDx3{ mesh.indices[i + 2] };
+
+				Triangle triangle( mesh.positions[iDx1], mesh.positions[iDx2], mesh.positions[iDx3], mesh.normals[i / 3] );
+				triangle.materialIndex = mesh.materialIndex;
+
+				if (HitTest_Triangle(triangle, ray, hitRecord, ignoreHitRecord) == true)
+					return true;
+			}
 
 			return false;
 		}
@@ -218,7 +238,7 @@ namespace dae
 
 				finalColor = light.color * (light.intensity / Vector3::Dot(directionVector, directionVector));
 			}
-			return { finalColor };
+			return finalColor;
 		}
 	}
 

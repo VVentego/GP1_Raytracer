@@ -44,9 +44,9 @@ namespace dae
 			normal = Vector3::Cross(edgeV0V1, edgeV0V2).Normalized();
 		}
 
-		Vector3 v0{};
-		Vector3 v1{};
-		Vector3 v2{};
+		const Vector3 v0{};
+		const Vector3 v1{};
+		const Vector3 v2{};
 
 		Vector3 normal{};
 
@@ -123,20 +123,46 @@ namespace dae
 
 		void CalculateNormals()
 		{
-			assert(false && "No Implemented Yet!");
+			for (int i{}; i < static_cast<int>(indices.size()); i += 3)
+			{
+				const Vector3 a{ positions[indices[i]] - positions[indices[i + 1]]},
+					b{ positions[indices[i + 2]] - positions[indices[i]] };
+
+				const Vector3 normal{ Vector3::Cross(a,b) };
+
+				normals.emplace_back(normal);
+			}
 		}
 
 		void UpdateTransforms()
 		{
-			assert(false && "No Implemented Yet!");
 			//Calculate Final Transform 
-			//const auto finalTransform = ...
+			const Matrix& finalTransform{ translationTransform * rotationTransform * scaleTransform };
+
+			if(transformedPositions.size() < positions.size())
+			{
+				transformedPositions.resize(positions.size());
+				transformedNormals.resize(normals.size());
+			}
 
 			//Transform Positions (positions > transformedPositions)
-			//...
+			for(int i{}; i < int(positions.size()); ++i)
+			{
+				transformedPositions[i] = finalTransform.TransformPoint(positions[i]);
+			}
 
 			//Transform Normals (normals > transformedNormals)
-			//...
+			for (int i{}; i < int(normals.size()); ++i)
+			{
+				transformedNormals[i] = finalTransform.TransformVector(normals[i]);
+			}
+
+			positions = transformedPositions;
+			normals = transformedNormals;
+
+			rotationTransform = {};
+			translationTransform = {};
+			scaleTransform = {};
 		}
 	};
 #pragma endregion

@@ -57,7 +57,7 @@ namespace dae
 				{ Vector3::Zero }
 			};*/
 
-			Matrix McROT = Matrix::CreateRotation(totalPitch, totalYaw, totalRoll);
+			Matrix McROT = Matrix::CreateRotation(totalPitch, totalYaw, 0);
 
 			forward = McROT.TransformVector(Vector3::UnitZ);
 			forward = forward.Normalized();
