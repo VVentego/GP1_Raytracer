@@ -351,17 +351,22 @@ namespace dae {
 		m_TriangleMeshGeometries[0] = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
 		m_TriangleMeshGeometries[0]->AppendTriangle(baseTriangle, true);
 		m_TriangleMeshGeometries[0]->Translate({ -1.75f,4.5f,0.f });
+		m_TriangleMeshGeometries[0]->UpdateAABB();
 		m_TriangleMeshGeometries[0]->UpdateTransforms();
 
+		
 		m_TriangleMeshGeometries[1] = AddTriangleMesh(TriangleCullMode::FrontFaceCulling, matLambert_White);
 		m_TriangleMeshGeometries[1]->AppendTriangle(baseTriangle, true);
 		m_TriangleMeshGeometries[1]->Translate({ 0.f,4.5f,0.f });
+		m_TriangleMeshGeometries[1]->UpdateAABB();
 		m_TriangleMeshGeometries[1]->UpdateTransforms();
 
 		m_TriangleMeshGeometries[2] = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
 		m_TriangleMeshGeometries[2]->AppendTriangle(baseTriangle, true);
 		m_TriangleMeshGeometries[2]->Translate({ 1.75f,4.5f,0.f });
+		m_TriangleMeshGeometries[2]->UpdateAABB();
 		m_TriangleMeshGeometries[2]->UpdateTransforms();
+		
 
 		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
 		AddPointLight(Vector3{ -2.5f, 5.f, -5.f }, 70.f, ColorRGB{ 1.f, .8f, .45f }); //Front Light Left
@@ -372,12 +377,12 @@ namespace dae {
 	{
 		Scene::Update(pTimer);
 
-		const auto yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
-		for (const auto& m : m_TriangleMeshGeometries)
-		{
-			m->RotateY(yawAngle);
-			m->UpdateTransforms();
-		}
+		//const auto yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
+		//for (const auto& m : m_TriangleMeshGeometries)
+		//{
+		//	m->RotateY(yawAngle);
+		//	m->UpdateTransforms();
+		//}
 
 		//if (Scene::m_TriangleMeshGeometries.size() < m_TriangleMeshGeometries.size())
 		//	Scene::m_TriangleMeshGeometries.resize(m_TriangleMeshGeometries.size());
@@ -411,10 +416,11 @@ namespace dae {
 			m_BunnyMesh->indices);
 
 		//No need to Calculate the normals, these are calculated inside the ParseOBJ function
+		m_BunnyMesh->Scale({ 2.f, 2.f, 2.f });
+		m_BunnyMesh->Translate({ .0f,1.f,0.f });
+		m_BunnyMesh->UpdateAABB();
 		m_BunnyMesh->UpdateTransforms();
 
-		m_BunnyMesh->Scale({ .7f,.7f,.7f });
-		m_BunnyMesh->Translate({ .0f,1.f,0.f });
 
 
 		//Light

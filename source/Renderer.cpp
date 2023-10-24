@@ -9,6 +9,9 @@
 #include "Material.h"
 #include "Scene.h"
 #include "Utils.h"
+#include <execution>
+
+#define PARALLEL_EXECUTION
 
 using namespace dae;
 
@@ -24,32 +27,63 @@ Renderer::Renderer(SDL_Window * pWindow) :
 void Renderer::Render(Scene* pScene) const
 {
 	Camera& camera = pScene->GetCamera();
-	auto& materials = pScene->GetMaterials();
+	Matrix cameraToWorld = camera.CalculateCameraToWorld();
+	
+	const float aspectRatio = m_Width / static_cast<float>(m_Height);
+
+	const float fovAngle = camera.fovAngle * TO_RADIANS;
+	const float fov = tan(camera.fovAngle / 2.f);
+
+#if defined(PARALLEL_EXECUTION)
+	//Parallel logic
+	const uint32_t amountOfPixels{ uint32_t(m_Width * m_Height) };
+	std::vector<uint32_t> pixelIndices{};
+
+	pixelIndices.reserve(amountOfPixels);
+	for (uint32_t index{}; index < amountOfPixels; ++index) pixelIndices.emplace_back(index);
+
+	std::for_each(std::execution::par, pixelIndices.begin(), pixelIndices.end(), [&](int i)
+		{
+			RenderPixel(pScene, i, fov, aspectRatio, cameraToWorld, camera.origin);
+		});
+#else
+	//Synchronous logic
+	const uint32_t amountOfPixels{ uint32_t(m_Width * m_Height) };
+
+	for (uint16_t pixelIndex{}; pixelIndex < amountOfPixels; pixelIndex++)
+	{
+		RenderPixel(pScene, pixelIndex, fov, aspectRatio, cameraToWorld, camera.origin);
+	}
+#endif
+	//@END
+	//Update SDL Surface
+	SDL_UpdateWindowSurface(m_pWindow);
+}
+
+void Renderer::RenderPixel(Scene* pScene, uint32_t pixelIndex, float fov, float aspectRatio, const Matrix cameraToWorld, const Vector3 cameraOrigin) const
+{
+	auto materials{ pScene->GetMaterials() };
 	auto& lights = pScene->GetLights();
 
-	for (int px{}; px < m_Width; ++px)
-	{
-		for (int py{}; py < m_Height; ++py)
-		{
+	const uint32_t px{ pixelIndex % m_Width }, py{ pixelIndex / m_Width };
+
+	float rx{ px + .5f }, ry{ py + .5f };
+	float cx{ (2 * (rx / float(m_Width)) - 1) * aspectRatio * fov };
+	float cy{ (1 - (2 * (ry / float(m_Height)))) * fov };
+
 			Vector3 rayDirection{ 0, 0, 1.f };
 
 			float min{ 0.00001f };
 			float max{ FLT_MAX };
 
-			float aspectRatio = static_cast<float>(m_Width) / static_cast<float>(m_Height);
-
-			/*float gradient = px / static_cast<float>(m_Width);
-			gradient += py / static_cast<float>(m_Width);
-			gradient /= 2.0f;*/
-
-			rayDirection.x = (2.f * ((static_cast<float>(px) + 0.5f) / static_cast<float>(m_Width)) - 1.f) * aspectRatio * camera.fieldOfView;
-			rayDirection.y = (1.f - 2.f * ((static_cast<float>(py) + 0.5f) / static_cast<float>(m_Height))) * camera.fieldOfView;
+			rayDirection.x = cx;
+			rayDirection.y = cy;
 			rayDirection.z = 1.f;
 
-			rayDirection = camera.cameraToWorld.TransformVector(rayDirection);
+			rayDirection = cameraToWorld.TransformVector(rayDirection);
 			rayDirection.Normalize();
 			//Transform ray direction by transformVector on the camera matrix
-			Ray viewRay{ camera.origin , rayDirection };
+			Ray viewRay{ cameraOrigin , rayDirection };
 
 			ColorRGB finalColor{};
 
@@ -115,12 +149,6 @@ void Renderer::Render(Scene* pScene) const
 				static_cast<uint8_t>(finalColor.r * 255),
 				static_cast<uint8_t>(finalColor.g * 255),
 				static_cast<uint8_t>(finalColor.b * 255));
-		}
-	}
-
-	//@END
-	//Update SDL Surface
-	SDL_UpdateWindowSurface(m_pWindow);
 }
 
 bool Renderer::SaveBufferToImage() const
