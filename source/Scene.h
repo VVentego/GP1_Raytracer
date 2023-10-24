@@ -34,8 +34,8 @@ namespace dae
 		}
 
 		Camera& GetCamera() { return m_Camera; }
-		void GetClosestHit(const Ray& ray, HitRecord& closestHit) const;
-		bool DoesHit(const Ray& ray) const;
+		virtual void GetClosestHit(const Ray& ray, HitRecord& closestHit) const;
+		virtual bool DoesHit(const Ray& ray) const;
 
 		const std::vector<Plane>& GetPlaneGeometries() const { return m_PlaneGeometries; }
 		const std::vector<Sphere>& GetSphereGeometries() const { return m_SphereGeometries; }
@@ -50,7 +50,6 @@ namespace dae
 		std::vector<TriangleMesh> m_TriangleMeshGeometries{};
 		std::vector<Light> m_Lights{};
 		std::vector<Material*> m_Materials{};
-		TriangleMesh* m_BunnyMesh{};
 
 		Camera m_Camera{};
 
@@ -124,8 +123,11 @@ namespace dae
 		void Update(Timer* pTimer) override;
 		void Initialize() override;
 
+		void GetClosestHit(const Ray& ray, HitRecord& closestHit) const override;
+		bool DoesHit(const Ray& ray) const override;
 	private:
 		TriangleMesh* m_pMesh{};
+		std::vector<Triangle> m_Triangles{};
 	};
 
 	class Scene_W4_ReferenceScene final : public Scene
@@ -142,8 +144,11 @@ namespace dae
 		void Update(Timer* pTimer) override;
 		void Initialize() override;
 
-	private:
-		std::vector<TriangleMesh*> m_TriangleMeshGeometries;
+		void GetClosestHit(const Ray& ray, HitRecord& closestHit) const override;
+		bool DoesHit(const Ray& ray) const override;
+
+	protected:
+		std::vector<TriangleMesh*> m_Triangles{};
 	};
 
 	class Scene_W4_BunnyScene final : public Scene
@@ -159,5 +164,10 @@ namespace dae
 
 		void Update(Timer* pTimer) override;
 		void Initialize() override;
+		void GetClosestHit(const Ray& ray, HitRecord& closestHit) const override;
+		bool DoesHit(const Ray& ray) const override;
+
+	protected:
+		TriangleMesh* m_BunnyMesh{};
 	};
 }

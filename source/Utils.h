@@ -13,8 +13,8 @@ namespace dae
 		inline bool HitTest_Sphere(const Sphere& sphere, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			const float A{Vector3::Dot(ray.direction, ray.direction)}, 
-				B{Vector3::Dot(ray.direction * 2, ray.origin - sphere.origin)},
-				C{Vector3::Dot((ray.origin - sphere.origin), (ray.origin - sphere.origin)) - (sphere.radius * sphere.radius)};
+				const B{Vector3::Dot(ray.direction * 2, ray.origin - sphere.origin)},
+				const C{Vector3::Dot((ray.origin - sphere.origin), (ray.origin - sphere.origin)) - (sphere.radius * sphere.radius)};
 
 			const float discriminant = B * B - 4 * (A * C);
 
@@ -25,16 +25,16 @@ namespace dae
 				if (discriminant > ray.min && discriminant < ray.max)
 				{
 				Vector3 L{ sphere.origin - ray.origin }, odR{ Vector3::Reject(L, ray.direction) };
-					float tCA{ Vector3::Dot(L, ray.direction) }, od{ odR.Normalize() },
-						tHC{sqrtf(sphere.radius * sphere.radius - od * od)};
-					float t0{ tCA - tHC };
+					const float tCA{ Vector3::Dot(L, ray.direction) }, const od{ odR.Normalize() },
+						const tHC{sqrtf(sphere.radius * sphere.radius - od * od)};
+					const float t0{ tCA - tHC };
 
 					if (t0 > ray.min && t0 < ray.max)
 					{
 						if (ignoreHitRecord == false && t0 < hitRecord.t)
 						{
 							{
-								Vector3 intersectionPoint{ ray.origin + (t0 * ray.direction) };
+								const Vector3 &intersectionPoint{ ray.origin + (t0 * ray.direction) };
 								hitRecord.origin = intersectionPoint;
 								hitRecord.didHit = true;
 								hitRecord.materialIndex = sphere.materialIndex;
@@ -100,14 +100,16 @@ namespace dae
 		inline bool HitTest_Triangle(const Triangle& triangle, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
 			//todo W5
-			const Vector3& a{ triangle.v1 - triangle.v0 };
+			const Vector3 &a{ triangle.v1 - triangle.v0 };
 			const Vector3 &b{ triangle.v2 - triangle.v0 };
 
-			const Vector3 &normal{ Vector3::Cross(a,b) };
+			//const Vector3 &normal{ Vector3::Cross(a,b) };
 
-			if (AreEqual(Vector3::Dot(normal, ray.direction), 0)) return false;
+			const float nDotV{ Vector3::Dot(triangle.normal, ray.direction) };
 
-			const float t { Vector3::Dot((triangle.v0 - ray.origin), normal) / Vector3::Dot(ray.direction, normal)};
+			if (AreEqual(nDotV, 0)) return false;
+
+			const float t { Vector3::Dot((triangle.v0 - ray.origin), triangle.normal) / Vector3::Dot(ray.direction, triangle.normal)};
 
 			if (t < ray.min || t > ray.max) return false;
 
@@ -116,22 +118,22 @@ namespace dae
 			Vector3 e{ triangle.v1 - triangle.v0 };
 			Vector3 p2{ P - triangle.v0 };
 
-			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
+			if (Vector3::Dot(Vector3::Cross(e, p2), triangle.normal) < 0) return false;
 
 			e = triangle.v2 - triangle.v1;
 			p2 = P - triangle.v1;
 
-			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
+			if (Vector3::Dot(Vector3::Cross(e, p2), triangle.normal) < 0) return false;
 
 			e = triangle.v0 - triangle.v2;
 			p2 = P - triangle.v2;
 
-			if (Vector3::Dot(Vector3::Cross(e, p2), normal) < 0) return false;
+			if (Vector3::Dot(Vector3::Cross(e, p2), triangle.normal) < 0) return false;
 
 			switch (triangle.cullMode)
 			{
 				case TriangleCullMode::BackFaceCulling:
-					if (Vector3::Dot(normal, ray.direction) > 0 && t < hitRecord.t)
+					if (nDotV > 0 && t < hitRecord.t)
 					{
 						if (ignoreHitRecord) return true;
 
@@ -144,7 +146,7 @@ namespace dae
 					}
 					break;
 				case TriangleCullMode::FrontFaceCulling:
-					if (Vector3::Dot(normal, ray.direction) < 0 && t < hitRecord.t)
+					if (nDotV < 0 && t < hitRecord.t)
 					{
 						if (ignoreHitRecord) return true;
 

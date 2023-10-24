@@ -37,12 +37,10 @@ namespace dae {
 		{
 			dae::GeometryUtils::HitTest_Plane(p, ray, closestHit, false);
 		}
-		for (TriangleMesh const& m : m_TriangleMeshGeometries)
-		{
-			dae::GeometryUtils::HitTest_TriangleMesh(m, ray, closestHit, false);
-		}
-
-		if(m_BunnyMesh != nullptr) dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray, closestHit, false);
+		//for (TriangleMesh* const& m : m_Triangles)
+		//{
+		//	dae::GeometryUtils::HitTest_TriangleMesh(*m, ray, closestHit, false);
+		//}
 	}
 
 	bool Scene::DoesHit(const Ray& ray) const
@@ -59,13 +57,11 @@ namespace dae {
 			if (dae::GeometryUtils::HitTest_Plane(p, ray) == true)
 				return true;
 		}
-		for (TriangleMesh const &m : m_TriangleMeshGeometries)
-		{
-			if (dae::GeometryUtils::HitTest_TriangleMesh(m, ray) == true)
-				return true;
-		}
-		if (m_BunnyMesh != nullptr) dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray);
-
+		//for (TriangleMesh* const &m : m_Triangles)
+		//{
+		//	if (dae::GeometryUtils::HitTest_TriangleMesh(*m, ray) == true)
+		//		return true;
+		//}
 		return false;
 	}
 
@@ -257,11 +253,11 @@ namespace dae {
 
 		////Triangle (Temp)
 		////===============
-		//auto triangle = Triangle{ {-.75f,.5f,.0f},{-.75f,2.f, .0f}, {.75f,.5f,0.f} };
-		//triangle.cullMode = TriangleCullMode::FrontFaceCulling;
-		//triangle.materialIndex = matLambert_White;
+		auto triangle = Triangle{ {-.75f,.5f,.0f},{-.75f,2.f, .0f}, {.75f,.5f,0.f} };
+		triangle.cullMode = TriangleCullMode::FrontFaceCulling;
+		triangle.materialIndex = matLambert_White;
 
-		//m_Triangles.emplace_back(triangle);
+		m_Triangles.emplace_back(triangle);
 
 		//Triangle Mesh
 		//=============
@@ -280,23 +276,23 @@ namespace dae {
 		//m_pMesh->CalculateNormals();
 
 		//m_pMesh->Translate({ 0.f,1.5f,0.f });
+		//m_pMesh->UpdateAABB();
 		//m_pMesh->UpdateTransforms();
 
 		////OBJ
 		////===
-		m_pMesh = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
-		Utils::ParseOBJ("Resources/simple_cube.obj",
-		//Utils::ParseOBJ("Resources/simple_object.obj",
-			m_pMesh->positions, 
-			m_pMesh->normals, 
-			m_pMesh->indices);
+		//m_pMesh = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
+		//Utils::ParseOBJ("Resources/simple_cube.obj",
+		////Utils::ParseOBJ("Resources/simple_object.obj",
+		//	m_pMesh->positions, 
+		//	m_pMesh->normals, 
+		//	m_pMesh->indices);
 
-		//No need to Calculate the normals, these are calculated inside the ParseOBJ function
-		m_pMesh->UpdateTransforms();
-
-		m_pMesh->Scale({ .7f,.7f,.7f });
-		m_pMesh->Translate({ .0f,1.f,0.f });
-
+		////No need to Calculate the normals, these are calculated inside the ParseOBJ function
+		//m_pMesh->Scale({ .7f,.7f,.7f });
+		//m_pMesh->Translate({ .0f,1.f,0.f });
+		//m_pMesh->UpdateTransforms();
+		//m_pMesh->UpdateAABB();
 
 		//Light
 		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
@@ -308,8 +304,33 @@ namespace dae {
 	{
 		Scene::Update(pTimer);
 
-		m_pMesh->RotateY(PI_DIV_2 * pTimer->GetTotal());
-		m_pMesh->UpdateTransforms();
+		//m_pMesh->RotateY(PI_DIV_2 * pTimer->GetTotal());
+		//m_pMesh->UpdateTransforms();
+	}
+
+	void Scene_W4_TestScene::GetClosestHit(const Ray& ray, HitRecord& closestHit) const
+	{
+		Scene::GetClosestHit(ray, closestHit);
+		//dae::GeometryUtils::HitTest_TriangleMesh(*m_pMesh, ray, closestHit, false);
+		for (const auto& t : m_Triangles)
+		{
+			dae::GeometryUtils::HitTest_Triangle(t, ray, closestHit, false);
+		}
+	}
+
+	bool Scene_W4_TestScene::DoesHit(const Ray& ray) const
+	{
+		if (Scene::DoesHit(ray))
+			return true;
+			/*if (dae::GeometryUtils::HitTest_TriangleMesh(*m_pMesh, ray) == true)
+				return true;*/
+		for(const auto &t : m_Triangles)
+		{
+			if (dae::GeometryUtils::HitTest_Triangle(t, ray) == true)
+				return true;
+		}
+
+			return false;
 	}
 #pragma endregion
 
@@ -346,26 +367,26 @@ namespace dae {
 		//CW Winding Order!
 		Triangle baseTriangle = { Vector3(-.75f, 1.5f, 0.f), Vector3(.75f, 0.f, 0.f), Vector3(-.75f, 0.f, 0.f) };
 
-		m_TriangleMeshGeometries.resize(3);
+		m_Triangles.resize(3);
 
-		m_TriangleMeshGeometries[0] = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
-		m_TriangleMeshGeometries[0]->AppendTriangle(baseTriangle, true);
-		m_TriangleMeshGeometries[0]->Translate({ -1.75f,4.5f,0.f });
-		m_TriangleMeshGeometries[0]->UpdateAABB();
-		m_TriangleMeshGeometries[0]->UpdateTransforms();
+		m_Triangles[0] = AddTriangleMesh(TriangleCullMode::BackFaceCulling, matLambert_White);
+		m_Triangles[0]->AppendTriangle(baseTriangle, true);
+		m_Triangles[0]->Translate({ -1.75f,4.5f,0.f });
+		m_Triangles[0]->UpdateAABB();
+		m_Triangles[0]->UpdateTransforms();
 
 		
-		m_TriangleMeshGeometries[1] = AddTriangleMesh(TriangleCullMode::FrontFaceCulling, matLambert_White);
-		m_TriangleMeshGeometries[1]->AppendTriangle(baseTriangle, true);
-		m_TriangleMeshGeometries[1]->Translate({ 0.f,4.5f,0.f });
-		m_TriangleMeshGeometries[1]->UpdateAABB();
-		m_TriangleMeshGeometries[1]->UpdateTransforms();
+		m_Triangles[1] = AddTriangleMesh(TriangleCullMode::FrontFaceCulling, matLambert_White);
+		m_Triangles[1]->AppendTriangle(baseTriangle, true);
+		m_Triangles[1]->Translate({ 0.f,4.5f,0.f });
+		m_Triangles[1]->UpdateAABB();
+		m_Triangles[1]->UpdateTransforms();
 
-		m_TriangleMeshGeometries[2] = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
-		m_TriangleMeshGeometries[2]->AppendTriangle(baseTriangle, true);
-		m_TriangleMeshGeometries[2]->Translate({ 1.75f,4.5f,0.f });
-		m_TriangleMeshGeometries[2]->UpdateAABB();
-		m_TriangleMeshGeometries[2]->UpdateTransforms();
+		m_Triangles[2] = AddTriangleMesh(TriangleCullMode::NoCulling, matLambert_White);
+		m_Triangles[2]->AppendTriangle(baseTriangle, true);
+		m_Triangles[2]->Translate({ 1.75f,4.5f,0.f });
+		m_Triangles[2]->UpdateAABB();
+		m_Triangles[2]->UpdateTransforms();
 		
 
 		AddPointLight(Vector3{ 0.f, 5.f, 5.f }, 50.f, ColorRGB{ 1.f, .61f, .45f }); //Backlight
@@ -377,22 +398,37 @@ namespace dae {
 	{
 		Scene::Update(pTimer);
 
-		//const auto yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
-		//for (const auto& m : m_TriangleMeshGeometries)
-		//{
-		//	m->RotateY(yawAngle);
-		//	m->UpdateTransforms();
-		//}
-
-		//if (Scene::m_TriangleMeshGeometries.size() < m_TriangleMeshGeometries.size())
-		//	Scene::m_TriangleMeshGeometries.resize(m_TriangleMeshGeometries.size());
-
-		//for (int i{}; i < int(m_TriangleMeshGeometries.size()); ++i) 
-		//{
-		//	Scene::m_TriangleMeshGeometries[i] = *m_TriangleMeshGeometries[i];
-		//}
+		const auto yawAngle = (cos(pTimer->GetTotal()) + 1.f) / 2.f * PI_2;
+		for (const auto& m : m_Triangles)
+		{
+			m->RotateY(yawAngle);
+			m->UpdateTransforms();
+		}
 	}
 
+	void Scene_W4_ReferenceScene::GetClosestHit(const Ray& ray, HitRecord& closestHit) const
+	{
+		Scene::GetClosestHit(ray, closestHit);
+		for(const auto& t : m_Triangles)
+		{
+			dae::GeometryUtils::HitTest_TriangleMesh(*t, ray, closestHit, false);
+		}
+	}
+
+	bool Scene_W4_ReferenceScene::DoesHit(const Ray& ray) const
+	{
+		if (Scene::DoesHit(ray) == true)
+			return true;
+
+		for (const auto& t : m_Triangles)
+		{
+			if (dae::GeometryUtils::HitTest_TriangleMesh(*t, ray) == true)
+				return true;
+		}
+		return false;
+	}
+#pragma endregion
+#pragma region Scene W4 Bunny
 	void Scene_W4_BunnyScene::Initialize()
 	{
 		m_Camera.origin = { 0.f,1.f,-5.f };
@@ -432,6 +468,23 @@ namespace dae {
 	void Scene_W4_BunnyScene::Update(Timer* pTimer)
 	{
 		Scene::Update(pTimer);
+	}
+	void Scene_W4_BunnyScene::GetClosestHit(const Ray& ray, HitRecord& closestHit) const
+	{
+		Scene::GetClosestHit(ray, closestHit);
+
+		dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray, closestHit, false);
+	}
+
+	bool Scene_W4_BunnyScene::DoesHit(const Ray& ray) const
+	{
+		if (Scene::DoesHit(ray) == true)
+			return true;
+			
+		if (dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray) == true)
+			return true;
+
+		return false;
 	}
 #pragma endregion
 }

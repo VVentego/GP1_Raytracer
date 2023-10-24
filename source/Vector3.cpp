@@ -87,7 +87,7 @@ namespace dae {
 		return{
 			std::max(v1.x, v2.x),
 			std::max(v1.y, v2.y),
-			std::max(v2.z, v2.z)
+			std::max(v1.z, v2.z)
 		};
 	}
 

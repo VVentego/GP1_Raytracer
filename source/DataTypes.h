@@ -131,10 +131,10 @@ namespace dae
 		{
 			for (int i{}; i < static_cast<int>(indices.size()); i += 3)
 			{
-				const Vector3 a{ positions[indices[i]] - positions[indices[i + 1]]},
-					b{ positions[indices[i + 2]] - positions[indices[i]] };
+				Vector3 b{ positions[indices[i + 1]] - positions[indices[i]] };
+				Vector3 a{ positions[indices[i + 2]] - positions[indices[i]] };
 
-				const Vector3 normal{ Vector3::Cross(a,b) };
+				Vector3 normal = Vector3::Cross(a,b).Normalized();
 
 				normals.emplace_back(normal);
 			}
@@ -204,23 +204,24 @@ namespace dae
 			}
 
 			//Transform Positions (positions > transformedPositions)
-			for(int i{}; i < int(positions.size()); ++i)
+			for(int i{}; i < int(positions.size()); i++)
 			{
 				transformedPositions[i] = finalTransform.TransformPoint(positions[i]);
 			}
 
-
 			//Transform Normals (normals > transformedNormals)
-			for (int i{}; i < int(normals.size()); ++i)
+			for (int i{}; i < int(normals.size()); i++)
 			{
-				transformedNormals[i] = finalTransform.TransformVector(normals[i]);
+				transformedNormals[i] = finalTransform.TransformVector(normals[i]).Normalized();
 			}
+
+			//Update AABB	
+			UpdateTransformedAABB(finalTransform);
 
 			positions = transformedPositions;
 			normals = transformedNormals;
 
-			//Update AABB	
-			UpdateTransformedAABB(finalTransform);
+
 
 			rotationTransform = {};
 			translationTransform = {};
