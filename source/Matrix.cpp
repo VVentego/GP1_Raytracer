@@ -147,7 +147,7 @@ namespace dae {
 		Matrix yaw = CreateRotationY(r.y);
 		Matrix roll = CreateRotationY(r.z);
 
-		return { (yaw * pitch) * roll};
+		return {  pitch * yaw * roll};
 	}
 
 	Matrix Matrix::CreateRotation(float pitch, float yaw, float roll)

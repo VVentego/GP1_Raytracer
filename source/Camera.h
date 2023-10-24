@@ -42,20 +42,6 @@ namespace dae
 
 		Matrix CalculateCameraToWorld()
 		{
-			//todo: W2
-			/*Matrix rotY = {
-				{ cos(totalYaw), 0, -sin(totalYaw)},
-				{ Vector3::UnitY },
-				{ sin(totalYaw), 0 , cos(totalYaw)},
-				Vector3::Zero
-			};
-
-			Matrix rotX = {
-				{ Vector3::UnitX },
-				{ 0, cos(totalPitch), -sin(totalPitch) },
-				{ 0, sin(totalPitch), cos(totalPitch) },
-				{ Vector3::Zero }
-			};*/
 
 			Matrix McROT = Matrix::CreateRotation(totalPitch, totalYaw, 0);
 
