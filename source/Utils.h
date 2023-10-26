@@ -97,17 +97,13 @@ namespace dae
 		//TRIANGLE HIT-TESTS
 		inline bool HitTest_Triangle(const Triangle& triangle, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
-			//todo W5
-			const Vector3 &a{ triangle.v1 - triangle.v0 };
-			const Vector3 &b{ triangle.v2 - triangle.v0 };
-
-			//const Vector3 &normal{ Vector3::Cross(a,b) };
-
-			const float nDotV{ Vector3::Dot(triangle.normal, ray.direction) };
+			const float nDotV{ Vector3::Dot(ray.direction, triangle.normal) };
 
 			if (AreEqual(nDotV, 0)) return false;
 
-			const float t { Vector3::Dot((triangle.v0 - ray.origin), triangle.normal) / nDotV};
+			const Vector3& L{ triangle.v0 - ray.origin };
+
+			const float t { Vector3::Dot(L, triangle.normal) / nDotV};
 
 			if (t < ray.min || t > ray.max) return false;
 
@@ -130,11 +126,12 @@ namespace dae
 
 			if (t > hitRecord.t) return false;
 
-			switch (triangle.cullMode)
-			{
+				switch (triangle.cullMode)
+				{
 				case TriangleCullMode::BackFaceCulling:
 					if (ignoreHitRecord == true && nDotV > 0) return true;
-					if (nDotV < 0)
+
+					else if (nDotV < 0)
 					{
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
@@ -146,9 +143,9 @@ namespace dae
 					break;
 				case TriangleCullMode::FrontFaceCulling:
 					if (ignoreHitRecord == true && nDotV < 0) return true;
-					if (nDotV > 0)
-					{
 
+					else if (nDotV > 0)
+					{
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
 						hitRecord.materialIndex = triangle.materialIndex;
@@ -158,17 +155,20 @@ namespace dae
 					}
 					break;
 				case TriangleCullMode::NoCulling:
-					if (ignoreHitRecord) return true;
-
-					hitRecord.didHit = true;
-					hitRecord.origin = P;
-					hitRecord.materialIndex = triangle.materialIndex;
-					hitRecord.normal = triangle.normal;
-					hitRecord.t = t;
-					return true;
+					if (ignoreHitRecord == true) return true;
+					
+					else
+					{
+						hitRecord.didHit = true;
+						hitRecord.origin = P;
+						hitRecord.materialIndex = triangle.materialIndex;
+						hitRecord.normal = triangle.normal;
+						hitRecord.t = t;
+						return true;
+					}
 					break;
-			}
-			return false;
+				}
+				return false;
 		}
 
 		inline bool HitTest_Triangle(const Triangle& triangle, const Ray& ray)
@@ -208,13 +208,13 @@ namespace dae
 				return false;
 			}
 
-			for (int i{}; i < int(mesh.indices.size()); i += 3)
+			for (uint64_t i{}; i < mesh.indices.size(); i += 3)
 			{
-				const int iDx1{ mesh.indices[i] },
-					iDx2{ mesh.indices[i + 1] },
-					iDx3{ mesh.indices[i + 2] };
+				int iDx0{ mesh.indices[i] };
+				int iDx1{ mesh.indices[i + 1] };
+				int iDx2{ mesh.indices[i + 2] };
 
-				Triangle triangle( mesh.transformedPositions[iDx1], mesh.transformedPositions[iDx2], mesh.transformedPositions[iDx3], mesh.transformedNormals[i / 3] );
+				Triangle triangle{ mesh.transformedPositions[iDx0], mesh.transformedPositions[iDx1], mesh.transformedPositions[iDx2], mesh.transformedNormals[i / 3] };
 				triangle.materialIndex = mesh.materialIndex;
 				triangle.cullMode = mesh.cullMode;
 

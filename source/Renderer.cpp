@@ -68,87 +68,87 @@ void Renderer::RenderPixel(Scene* pScene, uint32_t pixelIndex, float fov, float 
 	const uint32_t px{ pixelIndex % m_Width }, py{ pixelIndex / m_Width };
 
 	float rx{ px + .5f }, ry{ py + .5f };
-	float cx{ (2 * (rx / float(m_Width)) - 1) * aspectRatio * fov };
-	float cy{ (1 - (2 * (ry / float(m_Height)))) * fov };
+	float cx{ (2.f * (rx / float(m_Width)) - 1.f) * aspectRatio * fov };
+	float cy{ (1.f - (2.f * (ry / float(m_Height)))) * fov };
 
-		Vector3 rayDirection{ 0, 0, 1.f };
+	Vector3 rayDirection{ 0, 0, 1.f };
 
-		float min{ 0.00001f };
-		float max{ FLT_MAX };
+	const float min{ 0.00001f };
+	const float max{ FLT_MAX };
 
-		rayDirection.x = cx;
-		rayDirection.y = cy;
-		rayDirection.z = 1.f;
+	rayDirection.x = cx;
+	rayDirection.y = cy;
+	rayDirection.z = 1.f;
 
-		rayDirection = cameraToWorld.TransformVector(rayDirection);
-		rayDirection.Normalize();
-		//Transform ray direction by transformVector on the camera matrix
-		Ray viewRay{ cameraOrigin , rayDirection };
+	rayDirection = cameraToWorld.TransformVector(rayDirection);
+	rayDirection.Normalize();
+	//Transform ray direction by transformVector on the camera matrix
+	Ray viewRay{ cameraOrigin, rayDirection, min, max };
 
-		ColorRGB finalColor{};
+	ColorRGB finalColor{};
 
-		HitRecord closestHit{};
+	HitRecord closestHit{};
 
-		pScene->GetClosestHit(viewRay, closestHit);
+	pScene->GetClosestHit(viewRay, closestHit);
 
-		if (closestHit.didHit == true)
+	if (closestHit.didHit == true)
+	{
+		for (Light const& l : lights)
 		{
-			for (Light const& l : lights)
+			Vector3 lightDirection = LightUtils::GetDirectionToLight(l, closestHit.origin);
+			const float lightOffset{ .01f };
+
+			Ray lightRay{ closestHit.origin + closestHit.normal * lightOffset, lightDirection.Normalized(), lightOffset, lightDirection.Magnitude() };
+
+			if (pScene->DoesHit(lightRay) == false && m_ShadowsEnabled == true)
 			{
-				Vector3 lightDirection = LightUtils::GetDirectionToLight(l, closestHit.origin);
-				const float lightOffset{ .01f };
-
-				Ray lightRay{ closestHit.origin + closestHit.normal * lightOffset, lightDirection.Normalized(), .0001f, lightDirection.Magnitude() };
-
-				if (pScene->DoesHit(lightRay) == false && m_ShadowsEnabled == true)
+				float lambertCosLaw = Vector3::Dot(closestHit.normal, lightRay.direction);
+				switch (m_CurrentLightingMode)
 				{
-					float lambertCosLaw = Vector3::Dot(closestHit.normal, lightRay.direction);
-					switch (m_CurrentLightingMode)
-					{
-					case (LightingMode::ObservedArea):
-						if (lambertCosLaw > 0) finalColor += ColorRGB{ lambertCosLaw, lambertCosLaw, lambertCosLaw };
-						break;
-					case(LightingMode::Radiance):
-						if (lambertCosLaw > 0) finalColor += LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
-						break;
-					case (LightingMode::BDRF):
-						if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized());
-						break;
-					case (LightingMode::Combined):
-						if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized()) * LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
-						break;
-					}
+				case (LightingMode::ObservedArea):
+					if (lambertCosLaw > 0) finalColor += ColorRGB{ lambertCosLaw, lambertCosLaw, lambertCosLaw };
+					break;
+				case(LightingMode::Radiance):
+					if (lambertCosLaw > 0) finalColor += LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+					break;
+				case (LightingMode::BDRF):
+					if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized());
+					break;
+				case (LightingMode::Combined):
+					if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized()) * LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+					break;
 				}
+			}
 
-				else if (m_ShadowsEnabled == false)
+			else if (m_ShadowsEnabled == false)
+			{
+				float lambertCosLaw = Vector3::Dot(closestHit.normal, lightRay.direction);
+				switch (m_CurrentLightingMode)
 				{
-					float lambertCosLaw = Vector3::Dot(closestHit.normal, lightRay.direction);
-					switch (m_CurrentLightingMode)
-					{
-					case (LightingMode::ObservedArea):
-						if (lambertCosLaw > 0) finalColor += ColorRGB{ lambertCosLaw, lambertCosLaw, lambertCosLaw };
-						break;
-					case(LightingMode::Radiance):
-						if (lambertCosLaw > 0) finalColor += LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
-						break;
-					case (LightingMode::BDRF):
-						if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized());
-						break;
-					case (LightingMode::Combined):
-						if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized()) * LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
-						break;
-					}
+				case (LightingMode::ObservedArea):
+					if (lambertCosLaw > 0) finalColor += ColorRGB{ lambertCosLaw, lambertCosLaw, lambertCosLaw };
+					break;
+				case(LightingMode::Radiance):
+					if (lambertCosLaw > 0) finalColor += LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+					break;
+				case (LightingMode::BDRF):
+					if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized());
+					break;
+				case (LightingMode::Combined):
+					if (lambertCosLaw > 0) finalColor += materials[closestHit.materialIndex]->Shade(closestHit, lightDirection.Normalized(), -viewRay.direction.Normalized()) * LightUtils::GetRadiance(l, closestHit.origin) * lambertCosLaw;
+					break;
 				}
 			}
 		}
+	}
 
-		//Update Color in Buffer
-		finalColor.MaxToOne();
+	//Update Color in Buffer
+	finalColor.MaxToOne();
 
-		m_pBufferPixels[px + (py * m_Width)] = SDL_MapRGB(m_pBuffer->format,
-			static_cast<uint8_t>(finalColor.r * 255),
-			static_cast<uint8_t>(finalColor.g * 255),
-			static_cast<uint8_t>(finalColor.b * 255));
+	m_pBufferPixels[px + (py * m_Width)] = SDL_MapRGB(m_pBuffer->format,
+		static_cast<uint8_t>(finalColor.r * 255),
+		static_cast<uint8_t>(finalColor.g * 255),
+		static_cast<uint8_t>(finalColor.b * 255));
 }
 
 bool Renderer::SaveBufferToImage() const

@@ -199,20 +199,20 @@ namespace dae
 
 			if(transformedPositions.size() < positions.size())
 			{
-				transformedPositions.resize(positions.size());
-				transformedNormals.resize(normals.size());
+				transformedPositions.reserve(positions.size());
+				transformedNormals.reserve(normals.size());
 			}
 
 			//Transform Positions (positions > transformedPositions)
-			for(int i{}; i < int(positions.size()); i++)
+			for(uint64_t i{}; i < positions.size(); i++)
 			{
 				transformedPositions[i] = finalTransform.TransformPoint(positions[i]);
 			}
 
 			//Transform Normals (normals > transformedNormals)
-			for (int i{}; i < int(normals.size()); i++)
+			for (uint64_t i{}; i < normals.size(); i++)
 			{
-				transformedNormals[i] = finalTransform.TransformVector(normals[i]).Normalized();
+				transformedNormals[i] = finalTransform.TransformVector(normals[i]);
 			}
 
 			//Update AABB	

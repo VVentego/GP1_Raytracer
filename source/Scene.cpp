@@ -467,22 +467,5 @@ namespace dae {
 		m_BunnyMesh->RotateY(yawAngle);
 		m_BunnyMesh->UpdateTransforms();
 	}
-//	void Scene_W4_BunnyScene::GetClosestHit(const Ray& ray, HitRecord& closestHit) const
-//	{
-//		Scene::GetClosestHit(ray, closestHit);
-//
-//		dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray, closestHit, false);
-//	}
-//
-//	bool Scene_W4_BunnyScene::DoesHit(const Ray& ray) const
-//	{
-//		if (Scene::DoesHit(ray) == true)
-//			return true;
-//			
-//		if (dae::GeometryUtils::HitTest_TriangleMesh(*m_BunnyMesh, ray) == true)
-//			return true;
-//
-//		return false;
-//	}
-//#pragma endregion
+#pragma endregion
 }
