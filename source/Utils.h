@@ -69,6 +69,8 @@ namespace dae
 
 			if (t > ray.min && t < ray.max)
 			{
+				if (ignoreHitRecord == true) return true;
+
 				if (ignoreHitRecord == false && t < hitRecord.t)
 				{
 					Vector3 intersectionPoint = ray.origin + (Vector3::Dot((plane.origin - ray.origin), plane.normal) / Vector3::Dot(ray.direction, plane.normal)) * ray.direction;
@@ -78,10 +80,6 @@ namespace dae
 					hitRecord.materialIndex = plane.materialIndex;
 					hitRecord.normal = plane.normal;
 					hitRecord.t = t;
-					return true;
-				}
-				if (ignoreHitRecord == true)
-				{
 					return true;
 				}
 			}
@@ -109,7 +107,7 @@ namespace dae
 
 			if (AreEqual(nDotV, 0)) return false;
 
-			const float t { Vector3::Dot((triangle.v0 - ray.origin), triangle.normal) / Vector3::Dot(ray.direction, triangle.normal)};
+			const float t { Vector3::Dot((triangle.v0 - ray.origin), triangle.normal) / nDotV};
 
 			if (t < ray.min || t > ray.max) return false;
 
@@ -130,13 +128,14 @@ namespace dae
 
 			if (Vector3::Dot(Vector3::Cross(e, p2), triangle.normal) < 0) return false;
 
+			if (t > hitRecord.t) return false;
+
 			switch (triangle.cullMode)
 			{
 				case TriangleCullMode::BackFaceCulling:
-					if (nDotV > 0 && t < hitRecord.t)
+					if (ignoreHitRecord == true && nDotV > 0) return true;
+					if (nDotV < 0)
 					{
-						if (ignoreHitRecord) return true;
-
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
 						hitRecord.materialIndex = triangle.materialIndex;
@@ -146,9 +145,9 @@ namespace dae
 					}
 					break;
 				case TriangleCullMode::FrontFaceCulling:
-					if (nDotV < 0 && t < hitRecord.t)
+					if (ignoreHitRecord == true && nDotV < 0) return true;
+					if (nDotV > 0)
 					{
-						if (ignoreHitRecord) return true;
 
 						hitRecord.didHit = true;
 						hitRecord.origin = P;
@@ -159,17 +158,14 @@ namespace dae
 					}
 					break;
 				case TriangleCullMode::NoCulling:
-					if (t < hitRecord.t)
-					{
-						if (ignoreHitRecord) return true;
+					if (ignoreHitRecord) return true;
 
-						hitRecord.didHit = true;
-						hitRecord.origin = P;
-						hitRecord.materialIndex = triangle.materialIndex;
-						hitRecord.normal = triangle.normal;
-						hitRecord.t = t;
-						return true;
-					}
+					hitRecord.didHit = true;
+					hitRecord.origin = P;
+					hitRecord.materialIndex = triangle.materialIndex;
+					hitRecord.normal = triangle.normal;
+					hitRecord.t = t;
+					return true;
 					break;
 			}
 			return false;
@@ -207,11 +203,10 @@ namespace dae
 
 		inline bool HitTest_TriangleMesh(const TriangleMesh& mesh, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
-			//todo W5
-			//if (!SlabTest_TriangleMesh(mesh, ray))
-			//{
-			//	return false;
-			//}
+			if (!SlabTest_TriangleMesh(mesh, ray))
+			{
+				return false;
+			}
 
 			for (int i{}; i < int(mesh.indices.size()); i += 3)
 			{
@@ -219,8 +214,9 @@ namespace dae
 					iDx2{ mesh.indices[i + 1] },
 					iDx3{ mesh.indices[i + 2] };
 
-				Triangle triangle( mesh.positions[iDx1], mesh.positions[iDx2], mesh.positions[iDx3], mesh.normals[i / 3] );
+				Triangle triangle( mesh.transformedPositions[iDx1], mesh.transformedPositions[iDx2], mesh.transformedPositions[iDx3], mesh.transformedNormals[i / 3] );
 				triangle.materialIndex = mesh.materialIndex;
+				triangle.cullMode = mesh.cullMode;
 
 				if (HitTest_Triangle(triangle, ray, hitRecord, ignoreHitRecord) == true)
 					return true;

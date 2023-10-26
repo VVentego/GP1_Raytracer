@@ -195,7 +195,7 @@ namespace dae
 		void UpdateTransforms()
 		{
 			//Calculate Final Transform 
-			Matrix finalTransform{ scaleTransform * rotationTransform * translationTransform };
+			const Matrix finalTransform{ scaleTransform * rotationTransform * translationTransform };
 
 			if(transformedPositions.size() < positions.size())
 			{
@@ -217,15 +217,6 @@ namespace dae
 
 			//Update AABB	
 			UpdateTransformedAABB(finalTransform);
-
-			positions = transformedPositions;
-			normals = transformedNormals;
-
-
-
-			rotationTransform = {};
-			translationTransform = {};
-			scaleTransform = {};
 		}
 	};
 #pragma endregion
