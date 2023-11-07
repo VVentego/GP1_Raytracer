@@ -199,8 +199,8 @@ namespace dae
 
 			if(transformedPositions.size() < positions.size())
 			{
-				transformedPositions.reserve(positions.size());
-				transformedNormals.reserve(normals.size());
+				transformedPositions.resize(positions.size());
+				transformedNormals.resize(normals.size());
 			}
 
 			//Transform Positions (positions > transformedPositions)
