@@ -203,6 +203,8 @@ namespace dae
 
 		inline bool HitTest_TriangleMesh(const TriangleMesh& mesh, const Ray& ray, HitRecord& hitRecord, bool ignoreHitRecord = false)
 		{
+			bool hit{ false };
+
 			if (!SlabTest_TriangleMesh(mesh, ray))
 			{
 				return false;
@@ -219,10 +221,10 @@ namespace dae
 				triangle.cullMode = mesh.cullMode;
 
 				if (HitTest_Triangle(triangle, ray, hitRecord, ignoreHitRecord) == true)
-					return true;
+					hit = true;
 			}
 
-			return false;
+			return hit;
 		}
 
 		inline bool HitTest_TriangleMesh(const TriangleMesh& mesh, const Ray& ray)
