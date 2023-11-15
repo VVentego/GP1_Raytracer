@@ -82,54 +82,48 @@ namespace dae
 			{
 				origin -= forward * (deltaTime + movementStepSize);
 			}
-			/*if (pKeyboardState[SDL_SCANCODE_Q])
-			{
-				totalRoll -= rotationStepSize;
-			}
-			if (pKeyboardState[SDL_SCANCODE_E])
-			{
-				totalRoll += rotationStepSize;
-			}*/
 
 			//Mouse Input
 			int mouseX{}, mouseY{};
 			const uint32_t mouseState = SDL_GetRelativeMouseState(&mouseX, &mouseY);
-			if (mouseState == SDL_BUTTON(1) && mouseX > 0)
+			if (mouseState == SDL_BUTTON(1))
 			{
-				totalYaw += rotationStepSize;
+				if(mouseX > 0) totalYaw += rotationStepSize;
+				if (mouseX < 0)	totalYaw -= rotationStepSize;
 			}
-			if (mouseState == SDL_BUTTON(1) && mouseX < 0)
+			if (mouseState == SDL_BUTTON(3))
 			{
-				totalYaw -= rotationStepSize;
-			}
-			if (mouseState == SDL_BUTTON(1) && mouseY > 0)
-			{
-				totalPitch -= rotationStepSize;
-			}
-			if (mouseState == SDL_BUTTON(1) && mouseY < 0)
-			{
-				totalPitch += rotationStepSize;
-			}
-			if (mouseState == SDL_BUTTON(2) && mouseY > 0)
-			{
-				fovAngle += foVStepSize;
-				fieldOfView = tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f);
+				if(mouseX > 0) totalYaw += rotationStepSize;
+				if(mouseX < 0) totalYaw -= rotationStepSize;
 
-				if (fovAngle > foVMax)
-				{
-					fovAngle = foVMax;
-				}
+				if(mouseY > 0) totalPitch -= rotationStepSize;
+				if(mouseY < 0) totalPitch += rotationStepSize;
 			}
-			if (mouseState == SDL_BUTTON(2) && mouseY < 0)
+			if (mouseState & SDL_BUTTON(SDL_BUTTON_LEFT) && mouseState & SDL_BUTTON(SDL_BUTTON_RIGHT))
 			{
-				fovAngle -= foVStepSize;
-				fieldOfView = tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f);
-
-				if (fovAngle < foVMin)
-				{
-					fovAngle = foVMin;
-				}
+				if (mouseY > 0) origin += up * (deltaTime + movementStepSize);
+				if (mouseY < 0) origin -= up * (deltaTime + movementStepSize);
 			}
+			//if (mouseState == SDL_BUTTON(2) && mouseY > 0)
+			//{
+			//	fovAngle += foVStepSize;
+			//	fieldOfView = tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f);
+
+			//	if (fovAngle > foVMax)
+			//	{
+			//		fovAngle = foVMax;
+			//	}
+			//}
+			//if (mouseState == SDL_BUTTON(2) && mouseY < 0)
+			//{
+			//	fovAngle -= foVStepSize;
+			//	fieldOfView = tanf((fovAngle * static_cast<float>(M_PI) / 180.f) / 2.f);
+
+			//	if (fovAngle < foVMin)
+			//	{
+			//		fovAngle = foVMin;
+			//	}
+			//}
 			//assert(false && "Not Implemented Yet");
 		}
 	};

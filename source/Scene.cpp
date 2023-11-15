@@ -426,7 +426,7 @@ namespace dae {
 #pragma region Scene W4 Bunny
 	void Scene_W4_BunnyScene::Initialize()
 	{
-		m_Camera.origin = { 0.f,1.f,-5.f };
+		m_Camera.origin = { 0.f,3.f,-9.f };
 		m_Camera.fovAngle = 45.f;
 
 		//Materials
@@ -448,7 +448,7 @@ namespace dae {
 
 		//No need to Calculate the normals, these are calculated inside the ParseOBJ function
 		m_BunnyMesh->Scale({ 2.f, 2.f, 2.f });
-		m_BunnyMesh->Translate({ .0f,1.f,0.f });
+		//m_BunnyMesh->Translate({ .0f,0.f,0.f });
 		m_BunnyMesh->UpdateAABB();
 		m_BunnyMesh->UpdateTransforms();
 
